@@ -47,8 +47,8 @@ function scoreboard(summary) {
   const board = el("div", "board");
   board.append(
     stat(pct(summary.accuracy), `accuracy, typical error about ±${pct(summary.accuracy_se)}`),
-    stat(String(summary.log_loss), "log loss, lower is better"),
-    stat(String(summary.baseline_log_loss), "baseline log loss"),
+    stat(summary.log_loss.toFixed(3), "log loss, lower is better"),
+    stat(summary.baseline_log_loss.toFixed(3), "baseline log loss"),
   );
   box.append(
     board,
@@ -71,7 +71,7 @@ function scoreboard(summary) {
         `Its average draw chance was ${pct(d.draw_predicted_mean)}.`));
     }
     box.append(el("p", "muted",
-      "Back-tests found that the model gives draws a slightly lower chance than their real frequency, " +
+      "Back-tests of the current Elo model found that it gives draws a slightly lower chance than their real frequency, " + +
       "so this is watched here. A few rounds cannot show whether that is real."));
   }
   return box;
