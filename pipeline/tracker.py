@@ -55,6 +55,7 @@ def attach_results(preds, played):
 def score_rounds(preds, played):
     """Score every saved round. Returns (rounds, summary)."""
     tot = {"n": 0, "correct": 0, "ll": 0.0, "b_correct": 0, "b_ll": 0.0, "pending": 0}
+    draw_stats = {}   # model_name -> [matches played, sum of predicted draw probability, actual draws]
     rounds = []
 
     for snap, grp in preds.groupby("snapshot", sort=True):
@@ -69,6 +70,7 @@ def score_rounds(preds, played):
         matches = []
         n = correct = b_correct = 0
         ll = b_ll = 0.0
+        model = grp["model_name"].iloc[0]
 
         for r in grp.sort_values("date").itertuples():
             probs = {"home": r.p_home, "draw": r.p_draw, "away": r.p_away}
@@ -97,6 +99,10 @@ def score_rounds(preds, played):
                 ll += loss
                 b_correct += int(base_pick == actual)
                 b_ll += -math.log(max(base[actual], MIN_P))
+                d = draw_stats.setdefault(model, [0, 0.0, 0])
+                d[0] += 1
+                d[1] += probs["draw"]
+                d[2] += int(actual == "draw")
             matches.append(m)
 
         pending = len(matches) - n
@@ -130,6 +136,21 @@ def score_rounds(preds, played):
             log_loss=round(tot["ll"] / n, 3),
             baseline_accuracy=round(tot["b_correct"] / n, 3),
             baseline_log_loss=round(tot["b_ll"] / n, 3),
+        )
+        summary.update(
+            draw_n=n,
+            draw_predicted_mean=round(sum(d[1] for d in draw_stats.values()) / n, 3),
+            draw_actual_share=round(sum(d[2] for d in draw_stats.values()) / n, 3),
+            draws_by_model=[
+                {
+                    "model_name": name,
+                    "n": d[0],
+                    "draws": d[2],
+                    "draw_predicted_mean": round(d[1] / d[0], 3),
+                    "draw_actual_share": round(d[2] / d[0], 3),
+                }
+                for name, d in draw_stats.items()
+            ],
         )
     return rounds, summary
 

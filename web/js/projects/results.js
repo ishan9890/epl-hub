@@ -1,3 +1,5 @@
+import { kitColours } from "../teams.js";
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -6,10 +8,11 @@ function el(tag, className, text) {
 }
 
 const pct = (x) => `${Math.round(x * 100)}%`;
+const KEYS = ["home", "draw", "away"];
 
-function formatDate(iso) {
+function formatDay(iso) {
   return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric", month: "short", timeZone: "UTC",
+    weekday: "long", day: "numeric", month: "long", timeZone: "UTC",
   });
 }
 
@@ -24,24 +27,10 @@ function pickText(m) {
   return `${label} (${pct(m.probs[m.pick])})`;
 }
 
-function table(headers, rows) {
-  const thead = el("thead");
-  const headRow = el("tr");
-  for (const h of headers) headRow.append(el("th", "", h));
-  thead.append(headRow);
-
-  const tbody = el("tbody");
-  for (const cells of rows) {
-    const tr = el("tr");
-    for (const c of cells) tr.append(el("td", "", c));
-    tbody.append(tr);
-  }
-
-  const t = el("table", "results-table");
-  t.append(thead, tbody);
-  const wrap = el("div", "table-wrap");
-  wrap.append(t);
-  return wrap;
+function stat(value, label) {
+  const box = el("div", "stat");
+  box.append(el("span", "num", value), el("span", "lbl", label));
+  return box;
 }
 
 function scoreboard(summary) {
@@ -55,20 +44,83 @@ function scoreboard(summary) {
   }
 
   const n = summary.matches_played;
+  const board = el("div", "board");
+  board.append(
+    stat(pct(summary.accuracy), `accuracy, typical error about ±${pct(summary.accuracy_se)}`),
+    stat(String(summary.log_loss), "log loss, lower is better"),
+    stat(String(summary.baseline_log_loss), "baseline log loss"),
+  );
   box.append(
+    board,
     el("p", "", `Scored so far: ${n} matches in ${summary.rounds} round(s)` +
-      (summary.matches_pending ? `, plus ${summary.matches_pending} pending.` : ".")),
-    el("p", "", `Accuracy: ${pct(summary.accuracy)} (typical error about ±${pct(summary.accuracy_se)}) ` +
-      `versus ${pct(summary.baseline_accuracy)} for always picking the most common result.`),
-    el("p", "", `Log loss: ${summary.log_loss} versus ${summary.baseline_log_loss} for the baseline ` +
-      `(lower is better).`),
+      (summary.matches_pending ? `, plus ${summary.matches_pending} not played yet.` : ".")),
+    el("p", "", `A baseline that always picks the most common result got ${pct(summary.baseline_accuracy)} right.`),
   );
   if (n < 100) {
     box.append(el("p", "muted",
       "Small sample: with this few matches the numbers are mostly luck. " +
       "Wait for several more rounds before judging the model."));
   }
+
+  const draws = summary.draws_by_model ?? [];
+  if (draws.length > 0) {
+    box.append(el("p", "board-label", "Draws"));
+    for (const d of draws) {
+      box.append(el("p", "",
+        `${d.model_name}: ${d.draws} of ${d.n} matches ended in a draw (${pct(d.draw_actual_share)}). ` +
+        `Its average draw chance was ${pct(d.draw_predicted_mean)}.`));
+    }
+    box.append(el("p", "muted",
+      "Back-tests found that the model gives draws a slightly lower chance than their real frequency, " +
+      "so this is watched here. A few rounds cannot show whether that is real."));
+  }
   return box;
+}
+
+function matchRow(m, withPrediction) {
+  const played = Boolean(m.result);
+  const row = el("div", withPrediction ? "fixture res" : "fixture res plain");
+
+  const line = el("div", "res-line");
+  line.append(
+    el("span", "team", m.home),
+    el("span", played ? "score" : "score pending", played ? m.score.replace("-", "–") : "v"),
+    el("span", "team away", m.away),
+  );
+  row.append(line);
+  if (!withPrediction) return row;
+
+  const colours = kitColours(m.home, m.away);
+  const tape = el("div", "tape");
+  tape.style.setProperty("--home", colours.home);
+  tape.style.setProperty("--away", colours.away);
+  tape.setAttribute("role", "img");
+  tape.setAttribute(
+    "aria-label",
+    `Predicted: ${m.home} ${pct(m.probs.home)}, draw ${pct(m.probs.draw)}, ${m.away} ${pct(m.probs.away)}`,
+  );
+  for (const key of KEYS) {
+    const seg = document.createElement("i");
+    seg.dataset.key = key;
+    seg.style.setProperty("--p", String(m.probs[key] * 100));
+    if (key === m.pick) seg.className = "lean";
+    tape.append(seg);
+  }
+  row.append(tape);
+
+  const verdict = el("span", "verdict");
+  if (!played) {
+    verdict.textContent = "Not played yet";
+  } else {
+    verdict.dataset.ok = String(m.correct);
+    const mark = el("span", "vmark", m.correct ? "✓" : "✗");
+    mark.setAttribute("aria-hidden", "true");
+    verdict.append(mark, el("span", "", m.correct ? "Correct" : "Wrong"));
+  }
+  const meta = el("div", "meta");
+  meta.append(el("span", "", `Predicted: ${pickText(m)}`), verdict);
+  row.append(meta);
+  return row;
 }
 
 function roundBlock(round, open) {
@@ -76,56 +128,57 @@ function roundBlock(round, open) {
   details.open = open;
 
   const head = el("summary");
-  head.append(el("strong", "", round.label));
+  const title = el("span", "round-title");
+  title.append(
+    el("strong", "", round.label),
+    el("span", "chip", round.has_predictions ? round.model_name : "No predictions made"),
+  );
+  head.append(title);
 
   if (round.has_predictions) {
-    head.append(el("span", "chip chip-pred", "Predictions made"));
-    head.append(el("span", "chip", round.model_name));
-    const stats = round.played > 0
-      ? `${round.correct}/${round.played} correct · log loss ${round.log_loss} ` +
-        `(baseline ${round.baseline_log_loss})` +
-        (round.pending ? ` · ${round.pending} pending` : "")
-      : `Waiting for results (${round.pending} matches)`;
-    head.append(el("span", "stats", stats));
-  } else {
-    head.append(el("span", "chip", "No predictions made"));
+    const stats = el("span", "round-stats");
+    if (round.played > 0) {
+      stats.append(
+        el("span", "", `${round.correct} of ${round.played} correct`),
+        el("span", "", `Log loss ${round.log_loss.toFixed(3)}`),
+        el("span", "", `Baseline log loss ${round.baseline_log_loss.toFixed(3)}`),
+      );
+      if (round.pending) stats.append(el("span", "", `${round.pending} not played yet`));
+    } else {
+      stats.append(el("span", "", `Waiting for results, ${round.pending} matches`));
+    }
+    head.append(stats);
   }
   details.append(head);
 
-  if (round.has_predictions) {
-    details.append(table(
-      ["Date", "Match", "Prediction", "Result", "Outcome"],
-      round.matches.map((m) => [
-        formatDate(m.date),
-        `${m.home} v ${m.away}`,
-        pickText(m),
-        m.result ? m.score : "Pending",
-        m.result ? (m.correct ? "✓ Correct" : "✗ Wrong") : "",
-      ]),
-    ));
-  } else {
-    details.append(table(
-      ["Date", "Match", "Result"],
-      round.matches.map((m) => [formatDate(m.date), `${m.home} v ${m.away}`, m.score]),
-    ));
+  const days = new Map();
+  for (const m of round.matches) {
+    if (!days.has(m.date)) days.set(m.date, []);
+    days.get(m.date).push(m);
+  }
+  for (const [date, matches] of days) {
+    const day = el("section", "day");
+    const dayHead = el("div", "day-head");
+    dayHead.append(
+      el("h3", "", formatDay(date)),
+      el("span", "", `${matches.length} match${matches.length === 1 ? "" : "es"}`),
+    );
+    day.append(dayHead);
+    for (const m of matches) day.append(matchRow(m, round.has_predictions));
+    details.append(day);
   }
   return details;
 }
 
 export function render(container, data) {
-  container.append(
-    el("h2", "", "Results"),
-    el("p", "muted", `Updated ${new Date(data.generated_at).toLocaleString()}`),
+  const head = el("div", "view-head");
+  const titles = el("div");
+  titles.append(
+    el("h1", "view-title", "Results"),
+    el("p", "view-sub", `Updated ${new Date(data.generated_at).toLocaleString()}`),
   );
-
-  if (data.tracking_started) {
-    container.append(el("p", "muted",
-      `Predictions have been saved before kickoff since the round starting ` +
-      `${formatLongDate(data.tracking_started)}. Earlier rounds show results only, ` +
-      `because no predictions were made for them.`));
-  }
-
-  container.append(scoreboard(data.summary));
+  head.append(titles);
+  container.append(head, scoreboard(data.summary));
 
   const rounds = data.rounds ?? [];
   if (rounds.length === 0) {
@@ -133,4 +186,11 @@ export function render(container, data) {
     return;
   }
   rounds.forEach((round, i) => container.append(roundBlock(round, i < 2)));
+
+  if (data.tracking_started) {
+    container.append(el("p", "trust",
+      `Predictions have been saved before kickoff since the round starting ` +
+      `${formatLongDate(data.tracking_started)}. Earlier rounds show results only, ` +
+      `because no predictions were made for them.`));
+  }
 }
