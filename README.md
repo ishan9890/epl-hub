@@ -74,11 +74,13 @@ All numbers come from `python -m pipeline.evaluate` and the experiment scripts: 
 
 **Draw rule (written 29 Nov 2026, before any Elo-blend round had been scored).** No draw-weight experiment before 380 live Elo-blend matches have been played. After that, only if the actual draw share differs from the average predicted draw chance by more than 2 standard errors (about 4.4 percentage points at 380 matches). The Results tab shows the predicted and actual draw shares for each model, with the number of matches.
 
+**Promotion rule for the 3-member blend (written 30 Nov 2026, before any shadow round had been scored).** No promotion before 380 live matches have been scored for both the production blend and the shadow 3-member blend (the same sample size as the draw rule, about one season). Then promote only if the shadow blend's paired log-loss gain over production on those live matches is more than 2 standard errors, in the same direction for at least 3 of 4 roughly equal blocks (in date order). Promoting is a model change: the tracker starts a new model name from that date and nothing already archived is rewritten.
+
 ## Results tracker
 
 Each round's predictions are saved to `data/history/` **before kickoff** and frozen once the round's first match date arrives (the freeze is by date, not by clock time). After the matches, the **Results** tab scores them (correct or not, and log loss) against a baseline. Earlier rounds from before tracking began show real scores only, labelled "No predictions made", because predicting matches the model was trained on would be meaningless.
 
-The goal model and the 3-member blend are recorded the same way in `data/history_shadow/`, frozen by date. They are not scored on the site yet.
+The goal model and the 3-member blend are recorded the same way in `data/history_shadow/`, frozen by date. They are not scored on the site yet; `python -m pipeline.shadow_check` scores them on played matches and applies the promotion rule above.
 
 The first tracked round (21-23 November, made by the earlier 20-feature blend) went 4 of 10 correct, with a log loss of 1.070 against a baseline of 1.048. With ten matches the standard error is about ±0.155 in log loss, so this says nothing about the model either way.
 
@@ -97,6 +99,7 @@ epl-hub/
 │   ├── predict.py         # write next-matchweek predictions, archive them
 │   ├── dixon_coles.py     # goal model: fit, scoreline tables, outcome probabilities
 │   ├── scores.py          # score predictions for the site and the shadow archive
+│   ├── shadow_check.py    # live scoring of the shadow models and the promotion rule (read-only)
 │   ├── tracker.py         # score archived predictions against results
 │   ├── evaluate.py        # expanding-window evaluation and calibration
 │   ├── promoted_check.py  # experiment: promoted-team diagnostic
@@ -151,7 +154,7 @@ Then open <http://localhost:8000>.
 ## Weekly routine
 
 1. Wait until the previous round's results are in `data/raw/E0_<season>.csv` (usually a day or two after the last game). Check the played-match count for the season: it should have grown by 10 per round.
-2. `python -m pipeline.download`, then `python -m pipeline.tracker` to preview the scored round.
+2. `python -m pipeline.download`, then `python -m pipeline.tracker` to preview the scored round and `python -m pipeline.shadow_check` to score the shadow models (both read-only).
 3. `python -m pipeline.run_weekly --skip-download`, before the next round's first kickoff.
 4. `python -m pipeline.scores`, after step 3 (it reads the predictions that step 3 wrote). Use `--dry-run` to preview without writing.
 5. Check the printed fixtures (about 10 matches, no unknown-team warnings). Confirm that the new archive in `data/history/` matches `web/data/match_predictor.json` (`python compare_snapshot.py`) and that older archive files are not modified (`git status`).
@@ -180,8 +183,8 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [x] League table form guide and a redesigned Results tab
 - [x] Dixon-Coles goal model, run as a shadow model, with experimental score predictions on the site
 - [x] Tested and not adopted (no detectable gain): temperature scaling, five more seasons of history, a promoted-team fix
-- [ ] Score the shadow 3-member blend and the score predictions on live rounds
-- [ ] Decide whether to promote the 3-member blend, with the rule written beforehand
+- [x] Script to score the shadow 3-member blend and the score predictions on live rounds (`shadow_check.py`); not yet shown on the site
+- [ ] Decide whether to promote the 3-member blend (rule written, see above)
 - [ ] xG data
 - [ ] Revisit the draw underprediction only under the draw rule above
 - [ ] Elo charts
