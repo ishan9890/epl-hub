@@ -485,3 +485,33 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 .verdict[data-ok] { font-weight: 700; }
 .verdict[data-ok="true"] { color: var(--good); }
 .verdict[data-ok="false"] { color: var(--bad); }
+
+/* ---------- score predictions (experimental goal model) ---------- */
+
+.scores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1.25rem;
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.likely, .xg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.85rem;
+}
+.sc, .tm { display: inline-flex; align-items: baseline; gap: 0.3rem; }
+.sc b, .tm b {
+  color: var(--ink);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.trust.score-note { margin: 1.5rem 0 0; }
+.score-note + .trust { margin-top: 0.75rem; padding-top: 0; border-top: 0; }

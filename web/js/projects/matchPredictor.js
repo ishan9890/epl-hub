@@ -1,4 +1,4 @@
-import { kitColours } from "../teams.js";
+import { kitColours, teamInfo } from "../teams.js";
 
 const KEYS = ["home", "draw", "away"];
 const CLOSE_CALL = 0.05;   // top two outcomes within 5 points: too close to call
@@ -154,7 +154,68 @@ function trustNote(data) {
   }
   return el("p", "trust", text);
 }
+// ---------- experimental score predictions (separate goal model) ----------
 
+const SCORES_URL = "data/score_predictions.json";   // relative to the HTML page, like other fetches
+const DASH = "\u2013";
+
+const scoreKey = (m) => `${m.date}|${m.home}|${m.away}`;
+
+// Returns a Map of scores by match, or null when the file is missing or belongs to another run.
+async function loadScores(data) {
+  try {
+    const response = await fetch(SCORES_URL);
+    if (!response.ok) return null;
+    const scores = await response.json();
+    if (!scores.predictions_generated_at || scores.predictions_generated_at !== data.generated_at) return null;
+    return new Map((scores.matches ?? []).map((s) => [scoreKey(s), s]));
+  } catch {
+    return null;
+  }
+}
+
+function scoreLine(m, s) {
+  const box = el("div", "scores");
+
+  const likely = el("div", "likely");
+  likely.append(el("span", "lbl", "Likeliest scores"));
+  for (const t of s.top_scores) {
+    const item = el("span", "sc");
+    item.append(el("b", "", `${t.home}${DASH}${t.away}`), el("span", "", `${pct(t.p)}%`));
+    likely.append(item);
+  }
+  box.append(likely);
+
+  if (s.expected_goals) {
+    const xg = el("div", "xg");
+    xg.append(el("span", "lbl", "Expected goals"));
+    for (const [name, value] of [[m.home, s.expected_goals.home], [m.away, s.expected_goals.away]]) {
+      const item = el("span", "tm");
+      item.append(el("span", "", teamInfo(name).code), el("b", "", value.toFixed(1)));
+      xg.append(item);
+    }
+    box.append(xg);
+  }
+  return box;
+}
+
+function attachScores(entries, scoreMap) {
+  let added = 0;
+  for (const { m, row } of entries) {
+    const s = scoreMap.get(scoreKey(m));
+    if (!s || !Array.isArray(s.top_scores) || s.top_scores.length === 0) continue;
+    row.append(scoreLine(m, s));
+    added += 1;
+  }
+  return added;
+}
+
+function scoreNote() {
+  return el("p", "trust score-note",
+    "Scores come from a separate goal model (Dixon-Coles), rescaled to agree with the percentages above. " +
+    "They are experimental and have not been checked on live matches yet. " +
+    "In back-tests, even the likeliest exact score happened in only about one match in ten.");
+}
 export function render(container, data) {
   const matches = data.matches ?? [];
   const dates = matches.map((m) => m.date).sort();
@@ -210,6 +271,14 @@ export function render(container, data) {
   head.append(control);
 
   drawList(list, entries, mode);
-  container.append(list, trustNote(data));
+  const trust = trustNote(data);
+  container.append(list, trust);
   firstRender = false;
+
+  // scores arrive later; if the user has already left this tab, `list` is detached and we stop
+  loadScores(data).then((scoreMap) => {
+    if (!scoreMap || !list.isConnected) return;
+    if (attachScores(entries, scoreMap) === 0) return;
+    container.insertBefore(scoreNote(), trust);
+  });
 }
