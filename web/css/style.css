@@ -430,6 +430,13 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 @media (max-width: 640px) {
   .league .opt { display: none; }
 }
+@media (max-width: 560px) {
+  .league .wide-only, .league .code { display: none; }
+  .league th, .league td { padding-inline: 0.25rem; }
+  .league .club-name { margin-left: 0; }
+  .form { gap: 2px; }
+  .mark { width: 1.15rem; height: 1.15rem; font-size: 0.65rem; }
+}
 /* ---------- results ---------- */
 
 .board { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-bottom: 0.75rem; }

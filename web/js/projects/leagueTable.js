@@ -11,12 +11,13 @@ function el(tag, className, text) {
 const INK = "#12281D";
 const WORDS = { W: "win", D: "draw", L: "loss" };
 
-// Columns after the team name. "opt" columns are hidden on narrow screens.
+// Columns after the team name. "opt" columns are hidden on narrow screens and
+// "wide-only" columns on phones, so points and form stay visible without scrolling.
 const COLUMNS = [
-  { key: "played", label: "P" },
-  { key: "won", label: "W" },
-  { key: "drawn", label: "D" },
-  { key: "lost", label: "L" },
+  { key: "played", label: "P", className: "wide-only" },
+  { key: "won", label: "W", className: "wide-only" },
+  { key: "drawn", label: "D", className: "wide-only" },
+  { key: "lost", label: "L", className: "wide-only" },
   { key: "gf", label: "GF", opt: true },
   { key: "ga", label: "GA", opt: true },
   { key: "gd", label: "GD" },
