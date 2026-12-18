@@ -1,0 +1,11 @@
+# Store text files with LF line endings in the repository and check them
+# out with LF on every OS, so Windows and the Linux CI/Render see the
+# same bytes and git stops warning about CRLF conversions.
+* text=auto eol=lf
+
+# Binary files: never touch line endings or try to diff them.
+*.png  binary
+*.jpg  binary
+*.ico  binary
+*.joblib binary
+*.pkl  binary
