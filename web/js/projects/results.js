@@ -192,7 +192,15 @@ export function render(container, data) {
     container.append(el("div", "notice", data.message || "No results yet."));
     return;
   }
-  rounds.forEach((round, i) => container.append(roundBlock(round, i < 2)));
+  // Open the two most recent rounds that have results. A round still waiting for
+  // its first result starts closed: the Predictions tab already shows it.
+  let toOpen = 2;
+  for (const round of rounds) {
+    const hasResults = !round.has_predictions || round.played > 0;
+    const open = hasResults && toOpen > 0;
+    if (open) toOpen -= 1;
+    container.append(roundBlock(round, open));
+  }
 
   if (data.tracking_started) {
     container.append(el("p", "trust",
