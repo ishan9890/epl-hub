@@ -164,7 +164,14 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-GitHub Actions runs the same tests on every pull request and push to `main`, along with a syntax check of the site's JavaScript and a check that every file in `web/data/` is valid JSON.
+Lint and format with [ruff](https://docs.astral.sh/ruff/) (settings in `ruff.toml`) before committing:
+
+```bash
+python -m ruff check --fix .
+python -m ruff format .
+```
+
+GitHub Actions runs the same lint, format check and tests on every pull request and push to `main`, along with a syntax check of the site's JavaScript and a check that every file in `web/data/` is valid JSON.
 
 ## Weekly routine
 

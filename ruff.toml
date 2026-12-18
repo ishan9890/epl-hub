@@ -1,0 +1,8 @@
+# Lint and format settings for `ruff check` and `ruff format`.
+target-version = "py310"
+line-length = 120
+extend-exclude = ["venv"]
+
+[lint]
+# pycodestyle errors and warnings, pyflakes, import sorting, bugbear, pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]
