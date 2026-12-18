@@ -386,6 +386,7 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 .league th { white-space: nowrap; }
 .league td { padding-block: 0.7rem; white-space: nowrap; }
 .league tbody tr:last-child td { border-bottom: 0; }
+.league tr.drop-line td { border-top: 2px solid var(--bad); }
 .league th:first-child, .league td.pos { text-align: left; color: var(--muted); }
 .league .form-cell { text-align: left; }
 
