@@ -553,3 +553,56 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 
 .trust.score-note { margin: 1.5rem 0 0; }
 .score-note + .trust { margin-top: 0.75rem; padding-top: 0; border-top: 0; }
+/* ---------- season forecast ---------- */
+
+.view-controls { display: flex; align-items: flex-end; }
+.picker { display: flex; flex-direction: column; gap: 0.25rem; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.picker select {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--chalk);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+}
+.picker-note { margin: 0; max-width: 16rem; color: var(--muted); font-size: 0.85rem; text-align: right; }
+
+.season td { vertical-align: middle; }
+.season .exp { line-height: 1.1; }
+.season .exp-num { display: block; font-stretch: 75%; font-weight: 800; font-size: 1.15rem; }
+.season .exp-range { display: block; color: var(--muted); font-size: 0.75rem; }
+.season .chance { font-weight: 600; }
+.season .chance.nil { color: var(--stone); }
+.season .move { width: 3rem; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.season .move[data-dir="up"] { color: var(--good); }
+.season .move[data-dir="down"] { color: var(--bad); }
+.league tr.top-line td { border-top: 2px solid var(--good); }
+
+.strip-cell { text-align: left; }
+.strip { display: inline-flex; gap: 1px; vertical-align: middle; }
+.strip i {
+  width: 6px;
+  height: 18px;
+  border-radius: 1px;
+  background: var(--chalk);
+  box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--ink) calc(var(--p) * 100%), transparent);
+}
+.strip i[data-zone="top"] { box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--good) calc(var(--p) * 100%), transparent); }
+.strip i[data-zone="down"] { box-shadow: inset 0 0 0 100px color-mix(in srgb, var(--bad) calc(var(--p) * 100%), transparent); }
+
+@media (max-width: 560px) {
+  .view-controls { width: 100%; }
+  .picker-note { text-align: left; }
+  /* on phones the forecast shows club codes instead of names to fit every column */
+  .league.season .code { display: inline-block; min-width: 2.6rem; }
+  .league.season .club-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .season .move { width: auto; }
+}
