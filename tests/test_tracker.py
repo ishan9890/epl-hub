@@ -1,8 +1,9 @@
 import math
 
 import pandas as pd
+import pytest
 
-from pipeline.tracker import attach_results, score_rounds, split_into_rounds
+from pipeline.tracker import attach_results, date_label, score_rounds, split_into_rounds
 from tests.helpers import make_matches
 
 
@@ -78,3 +79,16 @@ def test_split_into_rounds_starts_new_round_when_a_team_repeats():
     )
     rounds = split_into_rounds(played)
     assert [len(r) for r in rounds] == [2, 1]
+
+
+@pytest.mark.parametrize(
+    "first, last, expected",
+    [
+        ("2026-12-05", "2026-12-05", "5 Dec 2026"),
+        ("2026-12-12", "2026-12-14", "12 to 14 Dec 2026"),
+        ("2026-11-30", "2026-12-02", "30 Nov to 2 Dec 2026"),
+        ("2026-12-30", "2027-01-02", "30 Dec 2026 to 2 Jan 2027"),
+    ],
+)
+def test_date_label_is_short_and_has_no_leading_zeros(first, last, expected):
+    assert date_label(pd.Timestamp(first), pd.Timestamp(last)) == expected

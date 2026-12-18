@@ -14,9 +14,15 @@ MIN_P = 1e-6  # stops log(0) from blowing up
 
 
 def date_label(first, last):
+    """Short, readable round label: "12 Dec 2026", "12 to 14 Dec 2026", "30 Nov to 2 Dec 2026"."""
+    end = f"{last.day} {last:%b %Y}"
     if first.date() == last.date():
-        return f"{first:%d %b %Y}"
-    return f"{first:%d %b} to {last:%d %b %Y}"
+        return end
+    if (first.year, first.month) == (last.year, last.month):
+        return f"{first.day} to {end}"
+    if first.year == last.year:
+        return f"{first.day} {first:%b} to {end}"
+    return f"{first.day} {first:%b %Y} to {end}"
 
 
 def load_snapshots(history_dir):
