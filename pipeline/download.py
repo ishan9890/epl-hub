@@ -1,5 +1,6 @@
 import pandas as pd
-from .config import RAW, SEASONS, CURRENT
+
+from .config import CURRENT, RAW, SEASONS
 from .fixtures_fpl import download_fpl_fixtures
 
 BASE = "https://www.football-data.co.uk/mmz4281/{}/E0.csv"

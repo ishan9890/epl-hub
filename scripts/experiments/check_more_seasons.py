@@ -2,8 +2,7 @@ import numpy as np
 import pandas as pd
 
 from pipeline.config import ROOT
-from pipeline.evaluate import (FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled,
-                               per_match_loss, verdict)
+from pipeline.evaluate import FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled, per_match_loss, verdict
 from pipeline.features import COLS, build_features, load_played, parse_dates
 
 OLD_SEASONS = ["1516", "1617", "1718", "1819", "1920"]   # pre-registered, fixed

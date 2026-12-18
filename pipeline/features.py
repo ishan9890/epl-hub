@@ -1,4 +1,5 @@
 import pandas as pd
+
 from .config import RAW, SEASONS, WINDOW
 from .elo import compute_elo
 
@@ -131,4 +132,4 @@ def build_features(played, upcoming=None):
 
     data["target"] = data["FTR"].map({"H": 0, "D": 1, "A": 2})
     features = [c for c in data.columns if c.startswith(("home_", "away_", "diff_"))]
-    return data, features        
+    return data, features

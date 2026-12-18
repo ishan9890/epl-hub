@@ -87,7 +87,7 @@ def main():
     loss3 = outcome_loss(p3, y)
     d = loss3 - loss2
 
-    print(f"\nPER ROUND (log loss, lower is better)")
+    print("\nPER ROUND (log loss, lower is better)")
     print(f"{'round':<24}{'played':>7}{'production':>12}{'3-member':>10}{'diff':>9}")
     for snap in done["snapshot"].unique():
         sel = (done["snapshot"] == snap).to_numpy()

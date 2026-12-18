@@ -1,6 +1,7 @@
 import numpy as np
-from pipeline.features import load_played
+
 from pipeline.elo import compute_elo
+from pipeline.features import load_played
 
 played = load_played()
 print("columns:", list(played.columns))

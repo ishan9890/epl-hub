@@ -1,7 +1,6 @@
 import math
 
 import pandas as pd
-import pytest
 
 from pipeline.tracker import attach_results, score_rounds, split_into_rounds
 from tests.helpers import make_matches

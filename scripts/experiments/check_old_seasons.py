@@ -1,6 +1,6 @@
 import pandas as pd
 
-from pipeline.config import ROOT, RAW, SEASONS
+from pipeline.config import RAW, ROOT, SEASONS
 from pipeline.download import BASE, read_football_csv
 from pipeline.features import COLS, parse_dates
 

@@ -1,4 +1,5 @@
 import numpy as np
+
 from pipeline.evaluate import FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled, per_match_loss
 
 labeled, features = load_labeled()

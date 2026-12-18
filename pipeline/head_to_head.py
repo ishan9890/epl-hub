@@ -56,7 +56,7 @@ def main():
         acc = float((preds[name].argmax(axis=1) == y).mean())
         print(f"{name:<12}{loss[name].mean():>10.4f}{acc:>10.3f}")
 
-    print(f"\nPAIRED COMPARISONS (A minus B; negative = A is better)")
+    print("\nPAIRED COMPARISONS (A minus B; negative = A is better)")
     print(f"{'A vs B':<22}{'diff':>9}{'±2 SE':>9}{'±2.39 SE':>10}  {'A better in':<14}verdict")
     for a, b in [("blend", "logit"), ("blend", "xgb_small"), ("logit", "xgb_small")]:
         diff, se, per_block, a_better = compare(a, b, loss, blocks)

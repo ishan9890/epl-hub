@@ -5,8 +5,7 @@ import pandas as pd
 
 from pipeline.config import RAW, SEASONS
 from pipeline.download import read_football_csv
-from pipeline.evaluate import (FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled,
-                               per_match_loss, verdict)
+from pipeline.evaluate import FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled, per_match_loss, verdict
 
 # Pre-registered: the PRIMARY source is Bet365 closing odds. The rest are secondary.
 SOURCES = {
