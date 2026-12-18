@@ -8,4 +8,4 @@ HISTORY = ROOT / "data" / "history"
 
 SEASONS = ["2021", "2122", "2223", "2324", "2425", "2526", "2627"]
 CURRENT = "2627"
-WINDOW = 5          # rolling form window (matches)
+WINDOW = 5  # rolling form window (matches)

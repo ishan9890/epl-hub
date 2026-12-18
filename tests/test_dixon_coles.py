@@ -6,8 +6,14 @@ from pipeline import dixon_coles as dc
 
 @pytest.fixture
 def model(league):
-    return dc.fit(league["HomeTeam"], league["AwayTeam"], league["FTHG"], league["FTAG"],
-                  league["Date"], ref_date=league["Date"].max())
+    return dc.fit(
+        league["HomeTeam"],
+        league["AwayTeam"],
+        league["FTHG"],
+        league["FTAG"],
+        league["Date"],
+        ref_date=league["Date"].max(),
+    )
 
 
 def test_tau_is_one_away_from_low_scores():

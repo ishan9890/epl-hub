@@ -37,13 +37,15 @@ def download_fpl_fixtures():
             continue
         kickoff = pd.to_datetime(f["kickoff_time"], utc=True)
         if kickoff <= now:
-            continue          # already kicked off, even if FPL has not marked it finished
-        rows.append({
-            "Date": kickoff.strftime("%d/%m/%Y"),
-            "HomeTeam": names[f["team_h"]],
-            "AwayTeam": names[f["team_a"]],
-            "gameweek": f["event"],
-        })
+            continue  # already kicked off, even if FPL has not marked it finished
+        rows.append(
+            {
+                "Date": kickoff.strftime("%d/%m/%Y"),
+                "HomeTeam": names[f["team_h"]],
+                "AwayTeam": names[f["team_a"]],
+                "gameweek": f["event"],
+            }
+        )
 
     if not rows:
         OUT.unlink(missing_ok=True)

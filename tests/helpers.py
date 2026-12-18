@@ -1,4 +1,5 @@
 """Helpers that build small synthetic match tables, so tests never need data/raw."""
+
 import pandas as pd
 
 
@@ -8,7 +9,7 @@ def make_matches(rows):
     df["Date"] = pd.to_datetime(df["Date"])
     df["FTR"] = [
         None if pd.isna(h) or pd.isna(a) else ("H" if h > a else "D" if h == a else "A")
-        for h, a in zip(df["FTHG"], df["FTAG"])
+        for h, a in zip(df["FTHG"], df["FTAG"], strict=True)
     ]
     df["season"] = "2627"
     # Shots are not under test here; give them plausible constant values.

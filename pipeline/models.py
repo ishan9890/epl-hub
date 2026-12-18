@@ -36,7 +36,7 @@ def make_xgb_small():
 
 def make_logit():
     return make_pipeline(
-        SimpleImputer(strategy="median"),   # fills missing values (see below)
+        SimpleImputer(strategy="median"),  # fills missing values (see below)
         StandardScaler(),
         LogisticRegression(max_iter=1000),
     )

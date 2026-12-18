@@ -1,4 +1,5 @@
 """Shared fixtures for the test suite."""
+
 import pandas as pd
 import pytest
 

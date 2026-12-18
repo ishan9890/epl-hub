@@ -5,7 +5,7 @@ import pandas as pd
 
 from .config import CURRENT, RAW, WEB_DATA
 
-FORM_GAMES = 5   # how many recent results to show in the form guide
+FORM_GAMES = 5  # how many recent results to show in the form guide
 
 
 def build_table():
@@ -27,14 +27,18 @@ def build_table():
     ordered = games.sort_values("date", kind="stable")
     form = {team: list(g["result"].tail(FORM_GAMES)) for team, g in ordered.groupby("team")}
 
-    table = games.groupby("team").agg(
-        played=("gf", "size"),
-        won=("won", "sum"),
-        drawn=("drawn", "sum"),
-        lost=("lost", "sum"),
-        gf=("gf", "sum"),
-        ga=("ga", "sum"),
-    ).reset_index()
+    table = (
+        games.groupby("team")
+        .agg(
+            played=("gf", "size"),
+            won=("won", "sum"),
+            drawn=("drawn", "sum"),
+            lost=("lost", "sum"),
+            gf=("gf", "sum"),
+            ga=("ga", "sum"),
+        )
+        .reset_index()
+    )
 
     table["gd"] = table["gf"] - table["ga"]
     table["points"] = table["won"] * 3 + table["drawn"]

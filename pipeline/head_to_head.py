@@ -3,7 +3,7 @@ import numpy as np
 from .evaluate import FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled
 
 NAMES = ["logit", "xgb_small", "blend"]
-Z_FAMILY = 2.39   # about a 95% level across 3 comparisons (Bonferroni)
+Z_FAMILY = 2.39  # about a 95% level across 3 comparisons (Bonferroni)
 
 
 def per_match_loss(P, y):
@@ -56,7 +56,7 @@ def main():
         acc = float((preds[name].argmax(axis=1) == y).mean())
         print(f"{name:<12}{loss[name].mean():>10.4f}{acc:>10.3f}")
 
-    print(f"\nPAIRED COMPARISONS (A minus B; negative = A is better)")
+    print("\nPAIRED COMPARISONS (A minus B; negative = A is better)")
     print(f"{'A vs B':<22}{'diff':>9}{'±2 SE':>9}{'±2.39 SE':>10}  {'A better in':<14}verdict")
     for a, b in [("blend", "logit"), ("blend", "xgb_small"), ("logit", "xgb_small")]:
         diff, se, per_block, a_better = compare(a, b, loss, blocks)
@@ -66,20 +66,26 @@ def main():
             verdict = f"{b} better"
         else:
             verdict = "unclear"
-        print(f"{a + ' vs ' + b:<22}{diff:>+9.4f}{2 * se:>9.4f}{Z_FAMILY * se:>10.4f}  "
-              f"{a_better} of {n_blocks:<9}{verdict}")
+        print(
+            f"{a + ' vs ' + b:<22}{diff:>+9.4f}{2 * se:>9.4f}{Z_FAMILY * se:>10.4f}  "
+            f"{a_better} of {n_blocks:<9}{verdict}"
+        )
         print("   per block: " + "  ".join(f"{x:+.4f}" for x in per_block))
 
     avg_members = (loss["logit"].mean() + loss["xgb_small"].mean()) / 2
-    print(f"\nEnsemble gain: the blend scores {avg_members - loss['blend'].mean():.4f} better "
-          f"than the average of its two members")
+    print(
+        f"\nEnsemble gain: the blend scores {avg_members - loss['blend'].mean():.4f} better "
+        f"than the average of its two members"
+    )
     agree = float((preds["logit"].argmax(axis=1) == preds["xgb_small"].argmax(axis=1)).mean())
     print(f"The two members pick the same winner in {agree:.1%} of matches")
     corr = float(np.corrcoef(loss["logit"], loss["xgb_small"])[0, 1])
     print(f"Correlation of their per-match losses: {corr:.3f}")
 
-    print(f"\nDECISION (rule fixed in advance): a challenger replaces the blend only if it beats "
-          f"the blend by more than {Z_FAMILY} SE AND in at least {n_blocks - 1} of {n_blocks} blocks.")
+    print(
+        f"\nDECISION (rule fixed in advance): a challenger replaces the blend only if it beats "
+        f"the blend by more than {Z_FAMILY} SE AND in at least {n_blocks - 1} of {n_blocks} blocks."
+    )
     flagged = False
     for challenger in ["logit", "xgb_small"]:
         diff, se, _, better = compare(challenger, "blend", loss, blocks)

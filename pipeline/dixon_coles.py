@@ -5,16 +5,17 @@ seeing test results would be selection bias.
 
 Nothing in the production pipeline imports this file.
 """
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from scipy.stats import poisson
 
-HALF_LIFE_DAYS = 365   # a match this many days old counts half as much
-PENALTY = 1.0          # ridge penalty: pulls team strengths toward average
-RHO_BOUND = 0.25       # keeps the low-score correction in a sane range
-MAX_GOALS = 10         # the scoreline grid covers 0..10 goals per side
-N_FIXED = 3            # parameters before the team strengths: mu0, home, rho
+HALF_LIFE_DAYS = 365  # a match this many days old counts half as much
+PENALTY = 1.0  # ridge penalty: pulls team strengths toward average
+RHO_BOUND = 0.25  # keeps the low-score correction in a sane range
+MAX_GOALS = 10  # the scoreline grid covers 0..10 goals per side
+N_FIXED = 3  # parameters before the team strengths: mu0, home, rho
 
 
 def _tau(x, y, lam, mu, rho):
@@ -50,10 +51,10 @@ def fit(home_teams, away_teams, home_goals, away_goals, dates, ref_date, start=N
 
     def neg_log_likelihood(theta):
         mu0, home, rho = theta[0], theta[1], theta[2]
-        att = theta[N_FIXED:N_FIXED + n]
-        dfn = theta[N_FIXED + n:]
-        lam = np.exp(mu0 + home + att[h] + dfn[a])   # expected home goals
-        mu = np.exp(mu0 + att[a] + dfn[h])           # expected away goals
+        att = theta[N_FIXED : N_FIXED + n]
+        dfn = theta[N_FIXED + n :]
+        lam = np.exp(mu0 + home + att[h] + dfn[a])  # expected home goals
+        mu = np.exp(mu0 + att[a] + dfn[h])  # expected away goals
         tau = np.clip(_tau(x, y, lam, mu, rho), 1e-10, None)
         ll = x * np.log(lam) - lam + y * np.log(mu) - mu + np.log(tau)
         return -(w * ll).sum() + PENALTY * (att @ att + dfn @ dfn)
@@ -65,8 +66,7 @@ def fit(home_teams, away_teams, home_goals, away_goals, dates, ref_date, start=N
         theta0 = np.asarray(start, dtype=float)
 
     bounds = [(None, None), (None, None), (-RHO_BOUND, RHO_BOUND)] + [(None, None)] * (2 * n)
-    res = minimize(neg_log_likelihood, theta0, method="L-BFGS-B", bounds=bounds,
-                   options={"maxiter": 500})
+    res = minimize(neg_log_likelihood, theta0, method="L-BFGS-B", bounds=bounds, options={"maxiter": 500})
     if not res.success:
         print(f"  warning: optimiser stopped early ({res.message})")
 
@@ -75,8 +75,8 @@ def fit(home_teams, away_teams, home_goals, away_goals, dates, ref_date, start=N
         "mu0": float(res.x[0]),
         "home": float(res.x[1]),
         "rho": float(res.x[2]),
-        "att": res.x[N_FIXED:N_FIXED + n].copy(),
-        "dfn": res.x[N_FIXED + n:].copy(),
+        "att": res.x[N_FIXED : N_FIXED + n].copy(),
+        "dfn": res.x[N_FIXED + n :].copy(),
         "theta": res.x.copy(),
     }
 
@@ -109,7 +109,7 @@ def predict_grids(model, home_names, away_names):
     grid[:, 1, 0] *= np.clip(1 + mu * rho, 1e-10, None)
     grid[:, 1, 1] *= np.clip(1 - rho, 1e-10, None)
 
-    grid /= grid.sum(axis=(1, 2), keepdims=True)   # fixes the tiny cut-off at 10 goals
+    grid /= grid.sum(axis=(1, 2), keepdims=True)  # fixes the tiny cut-off at 10 goals
     return grid
 
 
@@ -119,11 +119,13 @@ def outcome_probs(grid):
     home_win = k[:, None] > k[None, :]
     draw = k[:, None] == k[None, :]
     away_win = k[:, None] < k[None, :]
-    return np.column_stack([
-        (grid * home_win).sum(axis=(1, 2)),
-        (grid * draw).sum(axis=(1, 2)),
-        (grid * away_win).sum(axis=(1, 2)),
-    ])
+    return np.column_stack(
+        [
+            (grid * home_win).sum(axis=(1, 2)),
+            (grid * draw).sum(axis=(1, 2)),
+            (grid * away_win).sum(axis=(1, 2)),
+        ]
+    )
 
 
 def expected_goals(grid):
@@ -147,5 +149,5 @@ def rescale_to_outcomes(grid, target):
 
     k = np.arange(MAX_GOALS + 1)
     kind = np.where(k[:, None] > k[None, :], 0, np.where(k[:, None] == k[None, :], 1, 2))
-    out = grid * ratio[:, kind]                      # ratio[:, kind] has shape (m, 11, 11)
+    out = grid * ratio[:, kind]  # ratio[:, kind] has shape (m, 11, 11)
     return out / out.sum(axis=(1, 2), keepdims=True)

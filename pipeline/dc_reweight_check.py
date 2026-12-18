@@ -14,6 +14,7 @@ Rescaled-vs-raw and the top-scoreline statistics are printed for information onl
 Usage (project root, venv active):
     python -m pipeline.dc_reweight_check
 """
+
 import numpy as np
 
 from . import dixon_coles as dc
@@ -63,7 +64,8 @@ def main():
     print(f"pooled diff {diff:+.4f}  (2 SE = {2 * se:.4f})")
     print("per block:  " + "  ".join(f"{v:+.4f}" for v in pb))
     print(f"blocks better: {better} of {n_blocks}")
-    print(f"RESCALE RULE: {'PASS -> set RESCALE_TO_BLEND = True in scores.py' if passed else 'FAIL -> set RESCALE_TO_BLEND = False in scores.py'}")
+    action = "PASS -> set RESCALE_TO_BLEND = True" if passed else "FAIL -> set RESCALE_TO_BLEND = False"
+    print(f"RESCALE RULE: {action} in scores.py")
 
     d2, s2, pb2 = paired(loss_rs, loss_raw, blocks)
     print("\nINFORMATION ONLY (decides nothing): rescaled minus raw Dixon-Coles")

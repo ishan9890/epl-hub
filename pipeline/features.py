@@ -1,10 +1,10 @@
 import pandas as pd
+
 from .config import RAW, SEASONS, WINDOW
 from .elo import compute_elo
 
 STATS = ["gf", "ga", "shots", "sot", "shots_against", "points"]
-COLS = ["Date", "season", "HomeTeam", "AwayTeam",
-        "FTHG", "FTAG", "FTR", "HS", "AS", "HST", "AST"]
+COLS = ["Date", "season", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR", "HS", "AS", "HST", "AST"]
 
 
 def parse_dates(series):
@@ -38,7 +38,7 @@ def load_upcoming(days_window=4):
         print("fixtures source: fixtures_manual.csv")
     elif fpl.exists():
         fx = pd.read_csv(fpl)
-        use_window = False          # FPL already gives exactly one gameweek
+        use_window = False  # FPL already gives exactly one gameweek
         print("fixtures source: FPL")
     else:
         fx = pd.read_csv(RAW / "fixtures.csv")
@@ -71,6 +71,7 @@ def check_team_names(upcoming, played):
         print("WARNING: unknown team names:", sorted(unknown))
         print("Known names:", sorted(known))
 
+
 def build_features(played, upcoming=None):
     df = played.copy()
 
@@ -83,27 +84,38 @@ def build_features(played, upcoming=None):
     df = df.sort_values("Date", kind="stable").reset_index(drop=True)
 
     # one row per team per match
-    home = pd.DataFrame({
-        "Date": df["Date"], "match_id": df.index, "team": df["HomeTeam"], "is_home": 1,
-        "gf": df["FTHG"], "ga": df["FTAG"],
-        "shots": df["HS"], "sot": df["HST"], "shots_against": df["AS"],
-    })
-    away = pd.DataFrame({
-        "Date": df["Date"], "match_id": df.index, "team": df["AwayTeam"], "is_home": 0,
-        "gf": df["FTAG"], "ga": df["FTHG"],
-        "shots": df["AS"], "sot": df["AST"], "shots_against": df["HS"],
-    })
-    tm = pd.concat([home, away]).sort_values(["team", "Date"]).reset_index(drop=True)
-    tm["points"] = ((tm["gf"] > tm["ga"]) * 3 + (tm["gf"] == tm["ga"]) * 1).where(
-    tm["gf"].notna() & tm["ga"].notna()
+    home = pd.DataFrame(
+        {
+            "Date": df["Date"],
+            "match_id": df.index,
+            "team": df["HomeTeam"],
+            "is_home": 1,
+            "gf": df["FTHG"],
+            "ga": df["FTAG"],
+            "shots": df["HS"],
+            "sot": df["HST"],
+            "shots_against": df["AS"],
+        }
     )
+    away = pd.DataFrame(
+        {
+            "Date": df["Date"],
+            "match_id": df.index,
+            "team": df["AwayTeam"],
+            "is_home": 0,
+            "gf": df["FTAG"],
+            "ga": df["FTHG"],
+            "shots": df["AS"],
+            "sot": df["AST"],
+            "shots_against": df["HS"],
+        }
+    )
+    tm = pd.concat([home, away]).sort_values(["team", "Date"]).reset_index(drop=True)
+    tm["points"] = ((tm["gf"] > tm["ga"]) * 3 + (tm["gf"] == tm["ga"]) * 1).where(tm["gf"].notna() & tm["ga"].notna())
 
     # rolling averages of each team's PREVIOUS matches
     for s in STATS:
-        tm[f"{s}_avg"] = (
-            tm.groupby("team")[s]
-              .transform(lambda x: x.shift(1).rolling(WINDOW, min_periods=3).mean())
-        )
+        tm[f"{s}_avg"] = tm.groupby("team")[s].transform(lambda x: x.shift(1).rolling(WINDOW, min_periods=3).mean())
     tm["rest_days"] = tm.groupby("team")["Date"].diff().dt.days.clip(upper=14)
 
     # back to one row per match
@@ -111,7 +123,7 @@ def build_features(played, upcoming=None):
     h = tm[tm["is_home"] == 1].set_index("match_id")[feat_cols].add_prefix("home_")
     a = tm[tm["is_home"] == 0].set_index("match_id")[feat_cols].add_prefix("away_")
     data = df.join(h).join(a)
-     # Elo: rating stored BEFORE each match, updated after (see elo.py)
+    # Elo: rating stored BEFORE each match, updated after (see elo.py)
     elo = compute_elo(df)
     aligned = (
         (elo["Date"].values == df["Date"].values).all()
@@ -124,11 +136,10 @@ def build_features(played, upcoming=None):
     data["away_elo"] = elo["elo_away"].values
     data["diff_elo"] = data["home_elo"] - data["away_elo"]
 
-
     # difference features: how much better is the home side?
     for s in STATS:
         data[f"diff_{s}"] = data[f"home_{s}_avg"] - data[f"away_{s}_avg"]
 
     data["target"] = data["FTR"].map({"H": 0, "D": 1, "A": 2})
     features = [c for c in data.columns if c.startswith(("home_", "away_", "diff_"))]
-    return data, features        
+    return data, features

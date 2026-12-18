@@ -15,6 +15,7 @@ Until 380 matches, every number below is for information and decides nothing.
 Usage (project root, venv active):
     python -m pipeline.shadow_check
 """
+
 import json
 from pathlib import Path
 
@@ -28,9 +29,9 @@ from .features import load_played
 from .tracker import attach_results
 
 SHADOW = HISTORY.parent / "history_shadow"
-MIN_MATCHES = 380      # live matches needed before the rule applies
-N_BLOCKS = 4           # roughly equal blocks, in date order
-Z = 2.0                # standard errors required
+MIN_MATCHES = 380  # live matches needed before the rule applies
+N_BLOCKS = 4  # roughly equal blocks, in date order
+Z = 2.0  # standard errors required
 OUTCOME = {"H": 0, "D": 1, "A": 2}
 KEYS = ("home", "draw", "away")
 
@@ -87,12 +88,13 @@ def main():
     loss3 = outcome_loss(p3, y)
     d = loss3 - loss2
 
-    print(f"\nPER ROUND (log loss, lower is better)")
+    print("\nPER ROUND (log loss, lower is better)")
     print(f"{'round':<24}{'played':>7}{'production':>12}{'3-member':>10}{'diff':>9}")
     for snap in done["snapshot"].unique():
         sel = (done["snapshot"] == snap).to_numpy()
-        print(f"{snap:<24}{int(sel.sum()):>7}{loss2[sel].mean():>12.3f}{loss3[sel].mean():>10.3f}"
-              f"{d[sel].mean():>+9.3f}")
+        print(
+            f"{snap:<24}{int(sel.sum()):>7}{loss2[sel].mean():>12.3f}{loss3[sel].mean():>10.3f}{d[sel].mean():>+9.3f}"
+        )
 
     diff, se = paired(d)
     acc2 = float((p2.argmax(axis=1) == y).mean())
@@ -114,8 +116,14 @@ def main():
     else:
         ok = diff < -Z * se and better >= 3
         print(f"gain larger than {Z:.0f} SE: {diff < -Z * se};  blocks better: {better} of {N_BLOCKS} (need 3)")
-        print("RESULT: " + ("MEETS THE RULE (promotion candidate, a deliberate model change)" if ok
-                            else "DOES NOT MEET THE RULE (production stays)"))
+        print(
+            "RESULT: "
+            + (
+                "MEETS THE RULE (promotion candidate, a deliberate model change)"
+                if ok
+                else "DOES NOT MEET THE RULE (production stays)"
+            )
+        )
 
     # ---- score predictions (information only) ----
     hg = done["FTHG"].astype(int).to_numpy()

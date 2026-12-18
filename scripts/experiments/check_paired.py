@@ -1,4 +1,5 @@
 import numpy as np
+
 from pipeline.evaluate import FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled, per_match_loss
 
 labeled, features = load_labeled()
@@ -32,6 +33,6 @@ print("verdict:", "better" if d.mean() < -2 * se else "worse" if d.mean() > 2 * 
 
 start = 0
 for i, idx in enumerate(blocks, start=1):
-    block = d[start:start + len(idx)]
+    block = d[start : start + len(idx)]
     start += len(idx)
     print(f"block {i}: {block.mean():+.3f}")

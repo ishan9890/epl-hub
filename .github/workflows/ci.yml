@@ -23,6 +23,10 @@ jobs:
             requirements-dev.txt
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
+      - name: Lint
+        run: python -m ruff check --output-format=github .
+      - name: Check formatting
+        run: python -m ruff format --check .
       - name: Check every pipeline module imports
         run: |
           for f in pipeline/*.py; do

@@ -7,14 +7,11 @@ from .config import MODELS
 from .features import build_features, load_played
 from .models import make_logit, make_xgb, make_xgb_small
 
-N_BLOCKS = 6        # how many test blocks
-MIN_TRAIN = 1000    # the first test block starts after this many matches
+N_BLOCKS = 6  # how many test blocks
+MIN_TRAIN = 1000  # the first test block starts after this many matches
 CLASSES = [0, 1, 2]
 NAMES = ["baseline", "logit", "xgb", "xgb_small", "blend"]
 EDGES = [0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0001]
-
-
-
 
 
 def predict_baseline(X_tr, y_tr, X_te):
@@ -74,12 +71,14 @@ def calibration(P, y):
         mask = bucket == b
         if mask.sum() < 20:
             continue
-        rows.append({
-            "range": f"{EDGES[b]:.1f}-{min(EDGES[b + 1], 1.0):.1f}",
-            "count": int(mask.sum()),
-            "predicted": round(float(p[mask].mean()), 3),
-            "observed": round(float(outcome[mask].mean()), 3),
-        })
+        rows.append(
+            {
+                "range": f"{EDGES[b]:.1f}-{min(EDGES[b + 1], 1.0):.1f}",
+                "count": int(mask.sum()),
+                "predicted": round(float(p[mask].mean()), 3),
+                "observed": round(float(outcome[mask].mean()), 3),
+            }
+        )
     return rows
 
 
@@ -122,8 +121,7 @@ def evaluate():
     print("\nLOG LOSS PER TEST BLOCK (lower is better)")
     print(f"{'block':<6}{'from':<12}{'to':<12}{'n':>4}" + "".join(f"{k:>11}" for k in NAMES))
     for r in fold_rows:
-        print(f"{r['block']:<6}{r['from']:<12}{r['to']:<12}{r['test']:>4}"
-              + "".join(f"{r[k]:>11.3f}" for k in NAMES))
+        print(f"{r['block']:<6}{r['from']:<12}{r['to']:<12}{r['test']:>4}" + "".join(f"{r[k]:>11.3f}" for k in NAMES))
 
     base_loss = per_match_loss(pooled["baseline"], y_all)
     summary = {}
@@ -146,8 +144,9 @@ def evaluate():
             print(f"{name:<11}{acc:>9.3f}{loss.mean():>10.3f}{'-':>26}   -")
         else:
             summary[name]["verdict"] = verdict(diff, se)
-            print(f"{name:<11}{acc:>9.3f}{loss.mean():>10.3f}"
-                  f"{diff:>+16.3f} ± {2 * se:<6.3f}   {summary[name]['verdict']}")
+            print(
+                f"{name:<11}{acc:>9.3f}{loss.mean():>10.3f}{diff:>+16.3f} ± {2 * se:<6.3f}   {summary[name]['verdict']}"
+            )
 
     calib = {}
     for name in ["logit", "xgb", "blend"]:

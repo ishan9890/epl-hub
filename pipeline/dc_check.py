@@ -27,6 +27,7 @@ Usage (project root, venv active):
     python -m pipeline.dc_check             # primary run
     python -m pipeline.dc_check --refit     # also the refit-every-10-matches variant (report only)
 """
+
 import sys
 
 import numpy as np
@@ -38,8 +39,8 @@ from .evaluate import FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled, per_match_loss
 from .features import load_played
 
 CUTOFF = pd.Timestamp("2026-11-23")
-EXPECTED_N = 2329      # 1,000 training-only matches + the 1,329 test matches
-REFIT_EVERY = 10       # matches per refit in the optional variant
+EXPECTED_N = 2329  # 1,000 training-only matches + the 1,329 test matches
+REFIT_EVERY = 10  # matches per refit in the optional variant
 
 
 def load_frozen():
@@ -50,16 +51,20 @@ def load_frozen():
     if not all(c in labeled.columns for c in ("FTHG", "FTAG")):
         keys = ["Date", "HomeTeam", "AwayTeam"]
         if not all(k in labeled.columns for k in keys):
-            sys.exit("load_labeled() has no goal columns and no team-name columns to join on.\n"
-                     f"Its columns are: {list(labeled.columns)}\nPaste this line and I will adapt the script.")
+            sys.exit(
+                "load_labeled() has no goal columns and no team-name columns to join on.\n"
+                f"Its columns are: {list(labeled.columns)}\nPaste this line and I will adapt the script."
+            )
         played = load_played()[keys + ["FTHG", "FTAG"]]
         labeled = labeled.merge(played, on=keys, how="left", validate="one_to_one")
 
     if labeled[["FTHG", "FTAG"]].isna().any().any():
         sys.exit("Some matches have no goals after joining. Stopping.")
     if len(labeled) != EXPECTED_N:
-        sys.exit(f"Expected {EXPECTED_N} labeled matches up to {CUTOFF:%Y-%m-%d}, found {len(labeled)}. "
-                 "The frozen test set would not be the same. Stopping.")
+        sys.exit(
+            f"Expected {EXPECTED_N} labeled matches up to {CUTOFF:%Y-%m-%d}, found {len(labeled)}. "
+            "The frozen test set would not be the same. Stopping."
+        )
     return labeled, features
 
 
@@ -197,16 +202,19 @@ def analyze(title, d):
 def main():
     refit = "--refit" in sys.argv
     labeled, features = load_frozen()
-    print(f"{len(labeled)} labeled matches up to {CUTOFF:%Y-%m-%d}; "
-          f"{N_BLOCKS} test blocks after the first {MIN_TRAIN}\n")
+    print(
+        f"{len(labeled)} labeled matches up to {CUTOFF:%Y-%m-%d}; {N_BLOCKS} test blocks after the first {MIN_TRAIN}\n"
+    )
 
     print("Primary run: one Dixon-Coles fit per block")
     analyze("PRIMARY RUN (one fit per block, like the other tests)", run(labeled, features, False))
 
     if refit:
         print(f"\nRefit run: Dixon-Coles refitted every {REFIT_EVERY} matches (slower)")
-        analyze(f"REPORT ONLY: refit every {REFIT_EVERY} matches. Cannot rescue a failed primary.",
-                run(labeled, features, True))
+        analyze(
+            f"REPORT ONLY: refit every {REFIT_EVERY} matches. Cannot rescue a failed primary.",
+            run(labeled, features, True),
+        )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import pandas as pd
-from .config import RAW, SEASONS, CURRENT
+
+from .config import CURRENT, RAW, SEASONS
 from .fixtures_fpl import download_fpl_fixtures
 
 BASE = "https://www.football-data.co.uk/mmz4281/{}/E0.csv"
@@ -9,15 +10,11 @@ FIXTURES = "https://www.football-data.co.uk/fixtures.csv"
 def read_football_csv(url):
     """Download a CSV and clean up encoding problems."""
     try:
-        table = pd.read_csv(url, encoding="utf-8-sig")   # utf-8-sig removes the BOM
+        table = pd.read_csv(url, encoding="utf-8-sig")  # utf-8-sig removes the BOM
     except UnicodeDecodeError:
         table = pd.read_csv(url, encoding="latin-1")
     # safety net: strip any leftover junk or spaces from column names
-    table.columns = (
-        table.columns.str.replace("ï»¿", "", regex=False)
-        .str.replace("\ufeff", "", regex=False)
-        .str.strip()
-    )
+    table.columns = table.columns.str.replace("ï»¿", "", regex=False).str.replace("\ufeff", "", regex=False).str.strip()
     return table
 
 

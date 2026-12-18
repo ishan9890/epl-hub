@@ -10,7 +10,7 @@ from .features import load_played
 
 LABELS = ["home", "draw", "away"]
 RESULT_NAME = {"H": "home", "D": "draw", "A": "away"}
-MIN_P = 1e-6   # stops log(0) from blowing up
+MIN_P = 1e-6  # stops log(0) from blowing up
 
 
 def date_label(first, last):
@@ -24,17 +24,19 @@ def load_snapshots(history_dir):
     for path in sorted(Path(history_dir).glob("pred_*.json")):
         snap = json.loads(path.read_text(encoding="utf-8"))
         for m in snap.get("matches", []):
-            rows.append({
-                "snapshot": path.stem,
-                "date": pd.to_datetime(m["date"]),
-                "home": m["home"],
-                "away": m["away"],
-                "p_home": float(m["probs"]["home"]),
-                "p_draw": float(m["probs"]["draw"]),
-                "p_away": float(m["probs"]["away"]),
-                "pick": m["pick"],
-                "model_name": snap.get("model", {}).get("model_name", "XGBoost (original)"),
-            })
+            rows.append(
+                {
+                    "snapshot": path.stem,
+                    "date": pd.to_datetime(m["date"]),
+                    "home": m["home"],
+                    "away": m["away"],
+                    "p_home": float(m["probs"]["home"]),
+                    "p_draw": float(m["probs"]["draw"]),
+                    "p_away": float(m["probs"]["away"]),
+                    "pick": m["pick"],
+                    "model_name": snap.get("model", {}).get("model_name", "XGBoost (original)"),
+                }
+            )
     return pd.DataFrame(rows)
 
 
@@ -55,7 +57,7 @@ def attach_results(preds, played):
 def score_rounds(preds, played):
     """Score every saved round. Returns (rounds, summary)."""
     tot = {"n": 0, "correct": 0, "ll": 0.0, "b_correct": 0, "b_ll": 0.0, "pending": 0}
-    draw_stats = {}   # model_name -> [matches played, sum of predicted draw probability, actual draws]
+    draw_stats = {}  # model_name -> [matches played, sum of predicted draw probability, actual draws]
     rounds = []
 
     for snap, grp in preds.groupby("snapshot", sort=True):
@@ -106,19 +108,21 @@ def score_rounds(preds, played):
             matches.append(m)
 
         pending = len(matches) - n
-        rounds.append({
-            "snapshot": snap,
-            "has_predictions": True,
-            "model_name": grp["model_name"].iloc[0],
-            "first_date": first.strftime("%Y-%m-%d"),
-            "label": date_label(first, last),
-            "matches": matches,
-            "played": n,
-            "pending": pending,
-            "correct": correct,
-            "log_loss": round(ll / n, 3) if n else None,
-            "baseline_log_loss": round(b_ll / n, 3) if n else None,
-        })
+        rounds.append(
+            {
+                "snapshot": snap,
+                "has_predictions": True,
+                "model_name": grp["model_name"].iloc[0],
+                "first_date": first.strftime("%Y-%m-%d"),
+                "label": date_label(first, last),
+                "matches": matches,
+                "played": n,
+                "pending": pending,
+                "correct": correct,
+                "log_loss": round(ll / n, 3) if n else None,
+                "baseline_log_loss": round(b_ll / n, 3) if n else None,
+            }
+        )
         tot["n"] += n
         tot["correct"] += correct
         tot["ll"] += ll
@@ -177,25 +181,27 @@ def results_only_rounds(played, covered_pairs):
     for rnd in split_into_rounds(season):
         pairs = {(r.HomeTeam, r.AwayTeam) for r in rnd}
         if pairs & covered_pairs:
-            continue            # this round has saved predictions, shown separately
+            continue  # this round has saved predictions, shown separately
         dates = [r.Date for r in rnd]
         first, last = min(dates), max(dates)
-        out.append({
-            "snapshot": None,
-            "has_predictions": False,
-            "first_date": first.strftime("%Y-%m-%d"),
-            "label": date_label(first, last),
-            "matches": [
-                {
-                    "date": r.Date.strftime("%Y-%m-%d"),
-                    "home": r.HomeTeam,
-                    "away": r.AwayTeam,
-                    "score": f"{int(r.FTHG)}-{int(r.FTAG)}",
-                    "result": RESULT_NAME[r.FTR],
-                }
-                for r in sorted(rnd, key=lambda r: r.Date)
-            ],
-        })
+        out.append(
+            {
+                "snapshot": None,
+                "has_predictions": False,
+                "first_date": first.strftime("%Y-%m-%d"),
+                "label": date_label(first, last),
+                "matches": [
+                    {
+                        "date": r.Date.strftime("%Y-%m-%d"),
+                        "home": r.HomeTeam,
+                        "away": r.AwayTeam,
+                        "score": f"{int(r.FTHG)}-{int(r.FTAG)}",
+                        "result": RESULT_NAME[r.FTR],
+                    }
+                    for r in sorted(rnd, key=lambda r: r.Date)
+                ],
+            }
+        )
     return out
 
 
@@ -216,7 +222,7 @@ def build_tracker(history_dir=HISTORY, out_file=None):
     preds = load_snapshots(history_dir)
     if not preds.empty:
         preds = attach_results(preds, played)
-        covered = set(zip(preds["home"], preds["away"]))
+        covered = set(zip(preds["home"], preds["away"], strict=True))
         predicted, summary = score_rounds(preds, played)
 
     earlier = results_only_rounds(played, covered)

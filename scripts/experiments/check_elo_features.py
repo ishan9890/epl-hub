@@ -1,4 +1,4 @@
-from pipeline.features import load_played, load_upcoming, build_features
+from pipeline.features import build_features, load_played, load_upcoming
 
 played = load_played()
 upcoming = load_upcoming()

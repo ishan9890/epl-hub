@@ -1,4 +1,4 @@
-from pipeline.features import load_played, build_features
+from pipeline.features import build_features, load_played
 
 played = load_played()
 print("matches loaded:", len(played))
