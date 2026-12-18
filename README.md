@@ -168,6 +168,14 @@ GitHub Actions runs the same tests on every pull request and push to `main`, alo
 
 ## Weekly routine
 
+### Automated
+
+The [Weekly update](.github/workflows/weekly-update.yml) workflow runs every Tuesday and Friday at 06:00 UTC, and on demand from the Actions tab (**Run workflow**). On a fresh checkout it runs `pipeline.run_weekly --all`, `pipeline.scores` and `scripts.compare_snapshot`, then opens or refreshes a pull request from the `automation/weekly-update` branch. A run where only timestamps changed publishes nothing. Review the pull request with the checklist in its description and merge it before the next round's first kickoff; merging redeploys the site.
+
+The workflow needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** turned on. Pull requests opened by a workflow do not trigger the CI workflow themselves, so the run log of the Weekly update workflow is the check to read.
+
+### By hand
+
 1. Wait until the previous round's results are in `data/raw/E0_<season>.csv` (usually a day or two after the last game). Check the played-match count for the season: it should have grown by 10 per round.
 2. `python -m pipeline.download`, then `python -m pipeline.tracker` to score the finished round (it rewrites `web/data/tracker.json`, which step 3 regenerates anyway) and `python -m pipeline.shadow_check` to score the shadow models (read-only).
 3. `python -m pipeline.run_weekly --skip-download`, before the next round's first kickoff.

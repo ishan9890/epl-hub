@@ -1,0 +1,87 @@
+name: Weekly update
+
+# Runs the weekly pipeline on a fresh checkout and opens (or refreshes) a
+# pull request with the new predictions, scores, table and tracker. Nothing
+# reaches main, and so the live site, until that pull request is reviewed
+# and merged.
+
+on:
+  schedule:
+    # 06:00 UTC on Tuesdays and Fridays: after weekend and midweek rounds.
+    - cron: "0 6 * * 2,5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+env:
+  UPDATE_BRANCH: automation/weekly-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Download data, train, predict, build table and tracker
+        run: python -m pipeline.run_weekly --all
+
+      - name: Score predictions
+        run: python -m pipeline.scores
+
+      - name: Check the archive matches the site
+        run: python -m scripts.compare_snapshot
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          paths="web/data data/history data/history_shadow"
+          # Re-running rewrites timestamps even when nothing else changed.
+          # Only publish when there is a new file or a real data change.
+          new_files=$(git ls-files --others --exclude-standard -- $paths)
+          if [ -z "$new_files" ] && git diff --quiet -I '"(predictions_)?generated_at"' -- $paths; then
+            echo "Only timestamps changed: nothing to publish."
+            exit 0
+          fi
+
+          latest=$(ls data/history/pred_*.json | sort | tail -n 1)
+          round=$(basename "$latest" .json | sed 's/^pred_//')
+
+          git config user.name "ishan9890"
+          git config user.email "188006853+ishan9890@users.noreply.github.com"
+          git switch -C "$UPDATE_BRANCH"
+          git add -- $paths
+          git commit -F - <<MSG
+          chore(data): weekly update for round starting $round
+
+          Automated run of pipeline.run_weekly and pipeline.scores on a
+          fresh checkout. Review the fixtures, the new archive files and
+          the tracker before merging; merging redeploys the live site.
+          MSG
+          git push --force origin "$UPDATE_BRANCH"
+
+          if [ -z "$(gh pr list --head "$UPDATE_BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$UPDATE_BRANCH" \
+              --title "chore(data): weekly update for round starting $round" \
+              --body "Automated weekly update from the [Weekly update workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID).
+
+          Before merging:
+          - [ ] about 10 fixtures, no unknown-team warnings in the run log
+          - [ ] only the newest files in data/history and data/history_shadow are added or changed
+          - [ ] the Results tab looks right in the preview"
+          fi
