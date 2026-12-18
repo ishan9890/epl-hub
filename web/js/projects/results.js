@@ -1,3 +1,4 @@
+import { formatUpdated } from "../api.js";
 import { kitColours } from "../teams.js";
 
 function el(tag, className, text) {
@@ -175,7 +176,7 @@ export function render(container, data) {
   const titles = el("div");
   titles.append(
     el("h1", "view-title", "Results"),
-    el("p", "view-sub", `Updated ${new Date(data.generated_at).toLocaleString()}`),
+    el("p", "view-sub", formatUpdated(data.generated_at)),
   );
   head.append(titles);
   container.append(head, scoreboard(data.summary));

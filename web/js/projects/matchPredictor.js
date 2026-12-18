@@ -1,3 +1,4 @@
+import { formatUpdated } from "../api.js";
 import { kitColours, teamInfo } from "../teams.js";
 
 const KEYS = ["home", "draw", "away"];
@@ -142,10 +143,7 @@ function withSortTransition(rows, change) {
 
 function trustNote(data) {
   const model = data.model;
-  const stamp = new Date(data.generated_at).toLocaleString("en-GB", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-  });
-  let text = `Updated ${stamp}.`;
+  let text = `${formatUpdated(data.generated_at)}.`;
   if (model?.test_matches) {
     text += ` On the latest ${model.test_matches} matches the model picked ${pct(model.accuracy)}% ` +
       `of results correctly, against ${pct(model.baseline_accuracy)}% for always choosing the most ` +
