@@ -10,13 +10,15 @@ function el(tag, className, text) {
 
 const INK = "#12281D";
 const WORDS = { W: "win", D: "draw", L: "loss" };
+const RELEGATED = 3;   // the bottom three Premier League clubs go down
 
-// Columns after the team name. "opt" columns are hidden on narrow screens.
+// Columns after the team name. "opt" columns are hidden on narrow screens and
+// "wide-only" columns on phones, so points and form stay visible without scrolling.
 const COLUMNS = [
-  { key: "played", label: "P" },
-  { key: "won", label: "W" },
-  { key: "drawn", label: "D" },
-  { key: "lost", label: "L" },
+  { key: "played", label: "P", className: "wide-only" },
+  { key: "won", label: "W", className: "wide-only" },
+  { key: "drawn", label: "D", className: "wide-only" },
+  { key: "lost", label: "L", className: "wide-only" },
   { key: "gf", label: "GF", opt: true },
   { key: "ga", label: "GA", opt: true },
   { key: "gd", label: "GD" },
@@ -84,6 +86,7 @@ export function render(container, data) {
   for (const row of data.rows) {
     const info = teamInfo(row.team);
     const tr = el("tr");
+    if (row.pos === data.rows.length - RELEGATED + 1) tr.classList.add("drop-line");
 
     tr.append(el("td", "pos", String(row.pos)));
 
@@ -110,6 +113,8 @@ export function render(container, data) {
   container.append(
     head,
     wrap,
-    el("p", "trust", "Form shows each team's last five league results, oldest on the left. W is a win, D a draw and L a loss."),
+    el("p", "trust",
+      "Form shows each team's last five league results, oldest on the left. W is a win, D a draw and L a loss. " +
+      "The red line marks the relegation places: the bottom three go down."),
   );
 }

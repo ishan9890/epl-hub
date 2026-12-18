@@ -23,14 +23,18 @@ function formatLongDate(iso) {
   });
 }
 
-function pickText(m) {
-  const label = m.pick === "draw" ? "Draw" : `${m.pick === "home" ? m.home : m.away} win`;
-  return `${label} (${pct(m.probs[m.pick])})`;
+function outcomeText(m, key) {
+  return key === "draw" ? "Draw" : `${key === "home" ? m.home : m.away} win`;
 }
 
-function stat(value, label) {
+function pickText(m) {
+  return `${outcomeText(m, m.pick)} (${pct(m.probs[m.pick])})`;
+}
+
+function stat(value, label, compare) {
   const box = el("div", "stat");
   box.append(el("span", "num", value), el("span", "lbl", label));
+  if (compare) box.append(el("span", "cmp", compare));
   return box;
 }
 
@@ -45,17 +49,26 @@ function scoreboard(summary) {
   }
 
   const n = summary.matches_played;
+  const ahead = summary.log_loss < summary.baseline_log_loss;
+  const headline = el("p", "board-verdict",
+    ahead ? "Ahead of the simple baseline so far" : "Not ahead of the simple baseline yet");
+  headline.dataset.ok = String(ahead);
+
   const board = el("div", "board");
   board.append(
-    stat(pct(summary.accuracy), `accuracy, typical error about ±${pct(summary.accuracy_se)}`),
-    stat(summary.log_loss.toFixed(3), "log loss, lower is better"),
-    stat(summary.baseline_log_loss.toFixed(3), "baseline log loss"),
+    stat(pct(summary.accuracy), "results picked correctly",
+      `Baseline ${pct(summary.baseline_accuracy)}. Typical error about ±${pct(summary.accuracy_se)}.`),
+    stat(summary.log_loss.toFixed(3), "log loss, lower is better",
+      `Baseline ${summary.baseline_log_loss.toFixed(3)}.`),
   );
+  const rounds = summary.rounds === 1 ? "1 round" : `${summary.rounds} rounds`;
   box.append(
+    headline,
     board,
-    el("p", "", `Scored so far: ${n} matches in ${summary.rounds} round(s)` +
+    el("p", "", `Scored so far: ${n} matches in ${rounds}` +
       (summary.matches_pending ? `, plus ${summary.matches_pending} not played yet.` : ".")),
-    el("p", "", `A baseline that always picks the most common result got ${pct(summary.baseline_accuracy)} right.`),
+    el("p", "muted", "The baseline always picks the most common result and uses past home, draw and away rates " +
+      "as its probabilities. A useful model has to beat it."),
   );
   if (n < 100) {
     box.append(el("p", "muted",
@@ -65,13 +78,15 @@ function scoreboard(summary) {
 
   const draws = summary.draws_by_model ?? [];
   if (draws.length > 0) {
-    box.append(el("p", "board-label", "Draws"));
+    const watch = el("details", "draw-watch");
+    watch.append(el("summary", "board-label", "Draws: predicted against actual"));
+    box.append(watch);
     for (const d of draws) {
-      box.append(el("p", "",
+      watch.append(el("p", "",
         `${d.model_name}: ${d.draws} of ${d.n} matches ended in a draw (${pct(d.draw_actual_share)}). ` +
         `Its average draw chance was ${pct(d.draw_predicted_mean)}.`));
     }
-    box.append(el("p", "muted",
+    watch.append(el("p", "muted",
       "Back-tests of the current Elo model found that it gives draws a slightly lower chance than their real frequency, " +
       "so this is watched here. A few rounds cannot show whether that is real."));
   }
@@ -96,10 +111,12 @@ function matchRow(m, withPrediction) {
   tape.style.setProperty("--home", colours.home);
   tape.style.setProperty("--away", colours.away);
   tape.setAttribute("role", "img");
-  tape.setAttribute(
-    "aria-label",
-    `Predicted: ${m.home} ${pct(m.probs.home)}, draw ${pct(m.probs.draw)}, ${m.away} ${pct(m.probs.away)}`,
-  );
+  let label = `Predicted: ${m.home} ${pct(m.probs.home)}, draw ${pct(m.probs.draw)}, ${m.away} ${pct(m.probs.away)}.`;
+  if (played) {
+    tape.dataset.result = m.result;   // fades the outcomes that did not happen
+    label += ` Result: ${outcomeText(m, m.result)}.`;
+  }
+  tape.setAttribute("aria-label", label);
   for (const key of KEYS) {
     const seg = document.createElement("i");
     seg.dataset.key = key;
@@ -116,7 +133,8 @@ function matchRow(m, withPrediction) {
     verdict.dataset.ok = String(m.correct);
     const mark = el("span", "vmark", m.correct ? "✓" : "✗");
     mark.setAttribute("aria-hidden", "true");
-    verdict.append(mark, el("span", "", m.correct ? "Correct" : "Wrong"));
+    const text = m.correct ? "Correct" : `Wrong, gave it ${pct(m.probs[m.result])}`;
+    verdict.append(mark, el("span", "", text));
   }
   const meta = el("div", "meta");
   meta.append(el("span", "", `Predicted: ${pickText(m)}`), verdict);
@@ -186,7 +204,15 @@ export function render(container, data) {
     container.append(el("div", "notice", data.message || "No results yet."));
     return;
   }
-  rounds.forEach((round, i) => container.append(roundBlock(round, i < 2)));
+  // Open the two most recent rounds that have results. A round still waiting for
+  // its first result starts closed: the Predictions tab already shows it.
+  let toOpen = 2;
+  for (const round of rounds) {
+    const hasResults = !round.has_predictions || round.played > 0;
+    const open = hasResults && toOpen > 0;
+    if (open) toOpen -= 1;
+    container.append(roundBlock(round, open));
+  }
 
   if (data.tracking_started) {
     container.append(el("p", "trust",

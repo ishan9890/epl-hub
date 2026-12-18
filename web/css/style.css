@@ -181,6 +181,13 @@ body {
 }
 .side { min-width: 0; }
 .side.away { text-align: right; }
+.team .table-pos {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-stretch: 100%;
+}
 
 .team {
   font-stretch: 75%;
@@ -238,6 +245,12 @@ body {
 .tape i.lean { height: 14px; }
 .tape i[data-key="home"] { background: var(--home); }
 .tape i[data-key="away"] { background: var(--away); }
+
+/* results: keep the outcome that happened at full strength, fade the others */
+.tape[data-result] i { opacity: 0.25; }
+.tape[data-result="home"] i[data-key="home"],
+.tape[data-result="draw"] i[data-key="draw"],
+.tape[data-result="away"] i[data-key="away"] { opacity: 1; }
 
 .meta {
   display: flex;
@@ -386,6 +399,7 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 .league th { white-space: nowrap; }
 .league td { padding-block: 0.7rem; white-space: nowrap; }
 .league tbody tr:last-child td { border-bottom: 0; }
+.league tr.drop-line td { border-top: 2px solid var(--bad); }
 .league th:first-child, .league td.pos { text-align: left; color: var(--muted); }
 .league .form-cell { text-align: left; }
 
@@ -430,6 +444,13 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 @media (max-width: 640px) {
   .league .opt { display: none; }
 }
+@media (max-width: 560px) {
+  .league .wide-only, .league .code { display: none; }
+  .league th, .league td { padding-inline: 0.25rem; }
+  .league .club-name { margin-left: 0; }
+  .form { gap: 2px; }
+  .mark { width: 1.15rem; height: 1.15rem; font-size: 0.65rem; }
+}
 /* ---------- results ---------- */
 
 .board { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-bottom: 0.75rem; }
@@ -441,7 +462,13 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.stat .lbl { margin-top: 0.25rem; color: var(--muted); font-size: 0.875rem; }
+.stat .lbl { margin-top: 0.25rem; font-size: 0.9rem; font-weight: 600; }
+.stat .cmp { margin-top: 0.15rem; color: var(--muted); font-size: 0.85rem; }
+.board-verdict { margin: 0 0 0.75rem; font-weight: 700; }
+.board-verdict[data-ok="true"] { color: var(--good); }
+.board-verdict[data-ok="false"] { color: var(--muted); }
+.draw-watch { margin-top: 1rem; }
+.draw-watch > summary { cursor: pointer; width: fit-content; }
 .notice .board-label { margin: 1rem 0 0.25rem; font-weight: 700; }
 
 .round { margin-top: 0.75rem; }
