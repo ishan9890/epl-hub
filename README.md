@@ -125,7 +125,7 @@ epl-hub/
 
 ## Getting started
 
-Requires Python 3.11 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/epl-hub.git
