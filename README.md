@@ -151,6 +151,17 @@ python -m http.server 8000
 
 Then open <http://localhost:8000>.
 
+## Running the tests
+
+The tests use small made-up match tables, so they need no downloaded data:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+GitHub Actions runs the same tests on every pull request and push to `main`, along with a syntax check of the site's JavaScript and a check that every file in `web/data/` is valid JSON.
+
 ## Weekly routine
 
 1. Wait until the previous round's results are in `data/raw/E0_<season>.csv` (usually a day or two after the last game). Check the played-match count for the season: it should have grown by 10 per round.
