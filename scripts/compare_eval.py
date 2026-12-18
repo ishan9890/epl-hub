@@ -8,7 +8,7 @@ print("test matches: old", old["test_matches"], "| new", new["test_matches"])
 print("\nLOG LOSS PER BLOCK (old -> new, change; negative = Elo helped)")
 for name in ["baseline", "logit", "xgb_small", "blend"]:
     print(f"\n{name}")
-    for o, n in zip(old["blocks"], new["blocks"]):
+    for o, n in zip(old["blocks"], new["blocks"], strict=True):
         print(f"  block {o['block']}: {o[name]:.3f} -> {n[name]:.3f}  ({n[name] - o[name]:+.3f})")
 
 print("\nPOOLED (log loss, accuracy, vs baseline +- 2se)")

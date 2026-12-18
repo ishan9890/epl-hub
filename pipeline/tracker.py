@@ -216,7 +216,7 @@ def build_tracker(history_dir=HISTORY, out_file=None):
     preds = load_snapshots(history_dir)
     if not preds.empty:
         preds = attach_results(preds, played)
-        covered = set(zip(preds["home"], preds["away"]))
+        covered = set(zip(preds["home"], preds["away"], strict=True))
         predicted, summary = score_rounds(preds, played)
 
     earlier = results_only_rounds(played, covered)

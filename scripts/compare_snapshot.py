@@ -19,5 +19,5 @@ def fmt(p):
     return f"{p['home']:.0%}/{p['draw']:.0%}/{p['away']:.0%}"
 
 
-for a, s in zip(archive["matches"], site["matches"]):
+for a, s in zip(archive["matches"], site["matches"], strict=True):
     print(f"{a['home']:>12} v {a['away']:<14} archive {fmt(a['probs']):<13} site {fmt(s['probs'])}")

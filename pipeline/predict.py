@@ -71,12 +71,12 @@ def predict_next_matchweek():
 
     probs = blend_proba(members, rows[features])
 
-    for (_, r), p in zip(rows.iterrows(), probs):
+    for (_, r), p in zip(rows.iterrows(), probs, strict=True):
         out["matches"].append({
             "date": r["Date"].strftime("%Y-%m-%d"),
             "home": r["HomeTeam"],
             "away": r["AwayTeam"],
-            "probs": {k: round(float(v), 3) for k, v in zip(LABELS, p)},
+            "probs": {k: round(float(v), 3) for k, v in zip(LABELS, p, strict=True)},
             "pick": LABELS[int(p.argmax())],
         })
 
