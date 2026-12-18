@@ -239,6 +239,12 @@ body {
 .tape i[data-key="home"] { background: var(--home); }
 .tape i[data-key="away"] { background: var(--away); }
 
+/* results: keep the outcome that happened at full strength, fade the others */
+.tape[data-result] i { opacity: 0.25; }
+.tape[data-result="home"] i[data-key="home"],
+.tape[data-result="draw"] i[data-key="draw"],
+.tape[data-result="away"] i[data-key="away"] { opacity: 1; }
+
 .meta {
   display: flex;
   justify-content: space-between;

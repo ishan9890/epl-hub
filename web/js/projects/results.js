@@ -23,9 +23,12 @@ function formatLongDate(iso) {
   });
 }
 
+function outcomeText(m, key) {
+  return key === "draw" ? "Draw" : `${key === "home" ? m.home : m.away} win`;
+}
+
 function pickText(m) {
-  const label = m.pick === "draw" ? "Draw" : `${m.pick === "home" ? m.home : m.away} win`;
-  return `${label} (${pct(m.probs[m.pick])})`;
+  return `${outcomeText(m, m.pick)} (${pct(m.probs[m.pick])})`;
 }
 
 function stat(value, label) {
@@ -96,10 +99,12 @@ function matchRow(m, withPrediction) {
   tape.style.setProperty("--home", colours.home);
   tape.style.setProperty("--away", colours.away);
   tape.setAttribute("role", "img");
-  tape.setAttribute(
-    "aria-label",
-    `Predicted: ${m.home} ${pct(m.probs.home)}, draw ${pct(m.probs.draw)}, ${m.away} ${pct(m.probs.away)}`,
-  );
+  let label = `Predicted: ${m.home} ${pct(m.probs.home)}, draw ${pct(m.probs.draw)}, ${m.away} ${pct(m.probs.away)}.`;
+  if (played) {
+    tape.dataset.result = m.result;   // fades the outcomes that did not happen
+    label += ` Result: ${outcomeText(m, m.result)}.`;
+  }
+  tape.setAttribute("aria-label", label);
   for (const key of KEYS) {
     const seg = document.createElement("i");
     seg.dataset.key = key;
@@ -116,7 +121,8 @@ function matchRow(m, withPrediction) {
     verdict.dataset.ok = String(m.correct);
     const mark = el("span", "vmark", m.correct ? "✓" : "✗");
     mark.setAttribute("aria-hidden", "true");
-    verdict.append(mark, el("span", "", m.correct ? "Correct" : "Wrong"));
+    const text = m.correct ? "Correct" : `Wrong, gave it ${pct(m.probs[m.result])}`;
+    verdict.append(mark, el("span", "", text));
   }
   const meta = el("div", "meta");
   meta.append(el("span", "", `Predicted: ${pickText(m)}`), verdict);
