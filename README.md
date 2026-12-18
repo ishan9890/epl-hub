@@ -84,6 +84,14 @@ The goal model and the 3-member blend are recorded the same way in `data/history
 
 The first tracked round (21-23 November, made by the earlier 20-feature blend) went 4 of 10 correct, with a log loss of 1.070 against a baseline of 1.048. With ten matches the standard error is about ±0.155 in log loss, so this says nothing about the model either way.
 
+## Season forecast
+
+The **Season** tab projects the final league table. `pipeline/season.py` takes every home and away pairing of this season's 20 clubs that has not been played yet, gives each one scoreline probabilities from the Dixon-Coles goal model (fitted on all results so far), and plays out the rest of the season 20,000 times with a fixed random seed. Clubs are ranked by points, then goal difference, then goals scored (head-to-head is ignored). For each club the tab shows expected final points with the range that covers the middle 80% of simulations, a strip showing how often it finished in each position, and its chances of the title, a top-four finish and relegation.
+
+The goal model is used because the production blend's form features only exist for the next round, not for matches weeks away. Team strengths stay fixed for the rest of the season within each simulation, so the spread of outcomes is, if anything, slightly too narrow.
+
+Every weekly run saves that week's projection to `web/data/season_history/projection_<date of the last result>.json` and lists it in `web/data/season_history/index.json`. The Season tab has a picker for any earlier week, and a Move column shows each club's change in projected position since the previous week. Run it on its own with `python -m pipeline.season` (add `--dry-run` to print without writing).
+
 ## Project structure
 
 ```
@@ -108,6 +116,7 @@ epl-hub/
 │   ├── dc_check.py        # experiment: Dixon-Coles (pre-registered)
 │   ├── dc_reweight_check.py  # experiment: rescaled scoreline tables (pre-registered)
 │   ├── league_table.py    # build the league table JSON (with last-five form)
+│   ├── season.py          # simulate the rest of the season: projected final table, archived weekly
 │   └── run_weekly.py      # one command that runs everything except scores.py
 ├── web/                   # JavaScript: the website
 │   ├── index.html
@@ -214,6 +223,7 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [x] Dixon-Coles goal model, run as a shadow model, with experimental score predictions on the site
 - [x] Tested and not adopted (no detectable gain): temperature scaling, five more seasons of history, a promoted-team fix
 - [x] Script to score the shadow 3-member blend and the score predictions on live rounds (`shadow_check.py`); not yet shown on the site
+- [x] Season forecast: projected final table, archived every week
 - [ ] Decide whether to promote the 3-member blend (rule written, see above)
 - [ ] xG data
 - [ ] Revisit the draw underprediction only under the draw rule above

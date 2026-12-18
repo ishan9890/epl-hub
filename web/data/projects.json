@@ -12,9 +12,15 @@
     "data": "data/league_table.json"
   },
   {
-  "id": "results",
-  "title": "Results",
-  "module": "./projects/results.js",
-  "data": "data/tracker.json"
+    "id": "season",
+    "title": "Season",
+    "module": "./projects/seasonProjection.js",
+    "data": "data/season_projection.json"
+  },
+  {
+    "id": "results",
+    "title": "Results",
+    "module": "./projects/results.js",
+    "data": "data/tracker.json"
   }
 ]
