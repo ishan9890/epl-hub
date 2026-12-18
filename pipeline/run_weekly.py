@@ -3,6 +3,7 @@ import argparse
 from .download import download
 from .league_table import build_table
 from .predict import predict_next_matchweek
+from .season import build_season_projection
 from .tracker import build_tracker
 from .train import train
 
@@ -17,5 +18,6 @@ if __name__ == "__main__":
     train()
     predict_next_matchweek()
     build_table()
+    build_season_projection()
     build_tracker()
     print("\nweekly update finished.")
