@@ -125,10 +125,10 @@ epl-hub/
 
 ## Getting started
 
-Requires Python 3.11 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/epl-hub.git
+git clone https://github.com/ishan9890/epl-hub.git
 cd epl-hub
 python -m venv venv
 venv\Scripts\activate          # Windows (macOS/Linux: source venv/bin/activate)
@@ -154,7 +154,7 @@ Then open <http://localhost:8000>.
 ## Weekly routine
 
 1. Wait until the previous round's results are in `data/raw/E0_<season>.csv` (usually a day or two after the last game). Check the played-match count for the season: it should have grown by 10 per round.
-2. `python -m pipeline.download`, then `python -m pipeline.tracker` to preview the scored round and `python -m pipeline.shadow_check` to score the shadow models (both read-only).
+2. `python -m pipeline.download`, then `python -m pipeline.tracker` to score the finished round (it rewrites `web/data/tracker.json`, which step 3 regenerates anyway) and `python -m pipeline.shadow_check` to score the shadow models (read-only).
 3. `python -m pipeline.run_weekly --skip-download`, before the next round's first kickoff.
 4. `python -m pipeline.scores`, after step 3 (it reads the predictions that step 3 wrote). Use `--dry-run` to preview without writing.
 5. Check the printed fixtures (about 10 matches, no unknown-team warnings). Confirm that the new archive in `data/history/` matches `web/data/match_predictor.json` (`python compare_snapshot.py`) and that older archive files are not modified (`git status`).

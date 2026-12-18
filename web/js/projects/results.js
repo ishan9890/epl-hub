@@ -71,7 +71,7 @@ function scoreboard(summary) {
         `Its average draw chance was ${pct(d.draw_predicted_mean)}.`));
     }
     box.append(el("p", "muted",
-      "Back-tests of the current Elo model found that it gives draws a slightly lower chance than their real frequency, " + +
+      "Back-tests of the current Elo model found that it gives draws a slightly lower chance than their real frequency, " +
       "so this is watched here. A few rounds cannot show whether that is real."));
   }
   return box;
