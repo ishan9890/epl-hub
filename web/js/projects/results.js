@@ -31,9 +31,10 @@ function pickText(m) {
   return `${outcomeText(m, m.pick)} (${pct(m.probs[m.pick])})`;
 }
 
-function stat(value, label) {
+function stat(value, label, compare) {
   const box = el("div", "stat");
   box.append(el("span", "num", value), el("span", "lbl", label));
+  if (compare) box.append(el("span", "cmp", compare));
   return box;
 }
 
@@ -48,17 +49,26 @@ function scoreboard(summary) {
   }
 
   const n = summary.matches_played;
+  const ahead = summary.log_loss < summary.baseline_log_loss;
+  const headline = el("p", "board-verdict",
+    ahead ? "Ahead of the simple baseline so far" : "Not ahead of the simple baseline yet");
+  headline.dataset.ok = String(ahead);
+
   const board = el("div", "board");
   board.append(
-    stat(pct(summary.accuracy), `accuracy, typical error about ±${pct(summary.accuracy_se)}`),
-    stat(summary.log_loss.toFixed(3), "log loss, lower is better"),
-    stat(summary.baseline_log_loss.toFixed(3), "baseline log loss"),
+    stat(pct(summary.accuracy), "results picked correctly",
+      `Baseline ${pct(summary.baseline_accuracy)}. Typical error about ±${pct(summary.accuracy_se)}.`),
+    stat(summary.log_loss.toFixed(3), "log loss, lower is better",
+      `Baseline ${summary.baseline_log_loss.toFixed(3)}.`),
   );
+  const rounds = summary.rounds === 1 ? "1 round" : `${summary.rounds} rounds`;
   box.append(
+    headline,
     board,
-    el("p", "", `Scored so far: ${n} matches in ${summary.rounds} round(s)` +
+    el("p", "", `Scored so far: ${n} matches in ${rounds}` +
       (summary.matches_pending ? `, plus ${summary.matches_pending} not played yet.` : ".")),
-    el("p", "", `A baseline that always picks the most common result got ${pct(summary.baseline_accuracy)} right.`),
+    el("p", "muted", "The baseline always picks the most common result and uses past home, draw and away rates " +
+      "as its probabilities. A useful model has to beat it."),
   );
   if (n < 100) {
     box.append(el("p", "muted",
@@ -68,13 +78,15 @@ function scoreboard(summary) {
 
   const draws = summary.draws_by_model ?? [];
   if (draws.length > 0) {
-    box.append(el("p", "board-label", "Draws"));
+    const watch = el("details", "draw-watch");
+    watch.append(el("summary", "board-label", "Draws: predicted against actual"));
+    box.append(watch);
     for (const d of draws) {
-      box.append(el("p", "",
+      watch.append(el("p", "",
         `${d.model_name}: ${d.draws} of ${d.n} matches ended in a draw (${pct(d.draw_actual_share)}). ` +
         `Its average draw chance was ${pct(d.draw_predicted_mean)}.`));
     }
-    box.append(el("p", "muted",
+    watch.append(el("p", "muted",
       "Back-tests of the current Elo model found that it gives draws a slightly lower chance than their real frequency, " +
       "so this is watched here. A few rounds cannot show whether that is real."));
   }
