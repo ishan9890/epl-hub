@@ -13,6 +13,22 @@ let currentId = null;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// A plain-language error with a retry button; the technical detail goes to the console.
+function showError(message, retry) {
+  const box = document.createElement("div");
+  box.className = "notice";
+  box.setAttribute("role", "alert");
+  const text = document.createElement("p");
+  text.textContent = message;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "retry";
+  button.textContent = "Try again";
+  button.addEventListener("click", retry);
+  box.append(text, button);
+  app.replaceChildren(box);
+}
+
 function placeIndicator() {
   const active = nav.querySelector("a.active");
   if (!active) return;
@@ -26,6 +42,7 @@ async function showProject(project) {
 
   if (wasShown) app.classList.add("leaving");
   else app.textContent = "Loading…";
+  app.setAttribute("aria-busy", "true");
 
   try {
     const [module, data] = await Promise.all([
@@ -46,9 +63,15 @@ async function showProject(project) {
   } catch (err) {
     if (ticket !== latest) return;
     console.error(err);
-    app.textContent = `Something went wrong: ${err.message}`;
+    showError(
+      `Sorry, the ${project.title} data could not be loaded. Check your connection and try again.`,
+      () => showProject(project),
+    );
   } finally {
-    if (ticket === latest) app.classList.remove("leaving");
+    if (ticket === latest) {
+      app.classList.remove("leaving");
+      app.removeAttribute("aria-busy");
+    }
   }
 }
 
@@ -57,7 +80,10 @@ function route(projects) {
   const project = projects.find((p) => p.id === id) ?? projects[0];
 
   for (const link of nav.querySelectorAll("a")) {
-    link.classList.toggle("active", link.dataset.id === project.id);
+    const active = link.dataset.id === project.id;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   }
   placeIndicator();
 
@@ -92,7 +118,7 @@ async function start() {
     requestAnimationFrame(() => requestAnimationFrame(() => indicator.classList.add("ready")));
   } catch (err) {
     console.error(err);
-    app.textContent = `Could not start the site: ${err.message}`;
+    showError("Sorry, the site could not start. Check your connection and try again.", () => location.reload());
   }
 }
 
