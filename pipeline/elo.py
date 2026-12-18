@@ -38,6 +38,4 @@ def compute_elo(matches):
         ratings[row.HomeTeam] = home + change
         ratings[row.AwayTeam] = away - change
 
-    return pd.DataFrame(
-        out, columns=["Date", "HomeTeam", "AwayTeam", "elo_home", "elo_away"]
-    )
+    return pd.DataFrame(out, columns=["Date", "HomeTeam", "AwayTeam", "elo_home", "elo_away"])

@@ -5,7 +5,7 @@ from pipeline.config import ROOT
 from pipeline.evaluate import FITTERS, MIN_TRAIN, N_BLOCKS, load_labeled, per_match_loss, verdict
 from pipeline.features import COLS, build_features, load_played, parse_dates
 
-OLD_SEASONS = ["1516", "1617", "1718", "1819", "1920"]   # pre-registered, fixed
+OLD_SEASONS = ["1516", "1617", "1718", "1819", "1920"]  # pre-registered, fixed
 OLD_DIR = ROOT / "data" / "_test_raw"
 KEYS = ["Date", "HomeTeam", "AwayTeam"]
 
@@ -28,8 +28,7 @@ for s in OLD_SEASONS:
 older = pd.concat(frames, ignore_index=True)
 older["Date"] = parse_dates(older["Date"])
 older = older[COLS].dropna(subset=["FTR"])
-played_new = (pd.concat([older, load_played()], ignore_index=True)
-                .sort_values("Date").reset_index(drop=True))
+played_new = pd.concat([older, load_played()], ignore_index=True).sort_values("Date").reset_index(drop=True)
 data_new, new_feats = build_features(played_new)
 new = data_new.dropna(subset=["target"] + new_feats).copy()
 new["target"] = new["target"].astype(int)
@@ -42,8 +41,9 @@ def run(lab, feats, label):
     """Train on matches dated STRICTLY BEFORE each block's first match; score the frozen test."""
     X = lab[feats].to_numpy()
     yl = lab["target"].to_numpy()
-    look = T[KEYS].merge(lab[KEYS].reset_index().rename(columns={"index": "row"}),
-                         on=KEYS, how="left", validate="one_to_one")
+    look = T[KEYS].merge(
+        lab[KEYS].reset_index().rename(columns={"index": "row"}), on=KEYS, how="left", validate="one_to_one"
+    )
     assert look["row"].notna().all(), f"{label}: frozen test matches missing from this setup"
     rows = look["row"].astype(int).to_numpy()
     assert (yl[rows] == y).all(), f"{label}: targets differ"
@@ -76,8 +76,10 @@ for m in ["blend", "logit", "xgb_small"]:
     print(f"{'block':<7}{'old':>8}{'new':>8}{'new-old':>9}")
     for b in range(1, N_BLOCKS + 1):
         print(f"{b:<7}{lo[blk == b].mean():>8.3f}{ln[blk == b].mean():>8.3f}{bd[b - 1]:>+9.3f}")
-    print(f"POOLED old {lo.mean():.3f} | new {ln.mean():.3f} | new-old {d.mean():+.4f} ± {2 * se:.4f} "
-          f"({verdict(d.mean(), se)})")
+    print(
+        f"POOLED old {lo.mean():.3f} | new {ln.mean():.3f} | new-old {d.mean():+.4f} ± {2 * se:.4f} "
+        f"({verdict(d.mean(), se)})"
+    )
     print(f"accuracy old {(p_old[m].argmax(1) == y).mean():.3f} | new {(p_new[m].argmax(1) == y).mean():.3f}")
     print(f"avg draw prob old {p_old[m][:, 1].mean():.3f} | new {p_new[m][:, 1].mean():.3f}")
     if m == "blend":
@@ -88,5 +90,4 @@ for m in ["blend", "logit", "xgb_small"]:
         print(f"  better than -2 SE:            {c1}")
         print(f"  better in at least 5 of 6:    {c2}  ({int((bd < 0).sum())} of 6)")
         print(f"  no block worse by more than 0.01: {c3}")
-        print("  DECISION:", "ADOPT (eligible, production still waits)" if (c1 and c2 and c3)
-              else "NOT ADOPTED")
+        print("  DECISION:", "ADOPT (eligible, production still waits)" if (c1 and c2 and c3) else "NOT ADOPTED")

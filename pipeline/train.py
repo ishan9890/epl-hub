@@ -8,7 +8,7 @@ from .config import MODELS
 from .features import build_features, load_played
 from .models import MODEL_NAME, blend_proba, fit_blend
 
-TEST_SIZE = 380   # newest matches held back for a quick honest check
+TEST_SIZE = 380  # newest matches held back for a quick honest check
 
 
 def score(y_true, probs):

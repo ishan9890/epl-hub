@@ -4,11 +4,11 @@ from pipeline.config import RAW, ROOT, SEASONS
 from pipeline.download import BASE, read_football_csv
 from pipeline.features import COLS, parse_dates
 
-OLD_SEASONS = ["1516", "1617", "1718", "1819", "1920"]   # fixed in advance
-OUT = ROOT / "data" / "_test_raw"                         # gitignored by data/_test*
+OLD_SEASONS = ["1516", "1617", "1718", "1819", "1920"]  # fixed in advance
+OUT = ROOT / "data" / "_test_raw"  # gitignored by data/_test*
 OUT.mkdir(parents=True, exist_ok=True)
 
-REQUIRED = [c for c in COLS if c != "season"]   # season is added later by us
+REQUIRED = [c for c in COLS if c != "season"]  # season is added later by us
 old_teams = set()
 
 for s in OLD_SEASONS:

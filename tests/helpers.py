@@ -1,4 +1,5 @@
 """Helpers that build small synthetic match tables, so tests never need data/raw."""
+
 import pandas as pd
 
 

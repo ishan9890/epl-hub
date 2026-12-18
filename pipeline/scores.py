@@ -15,6 +15,7 @@ Writes:
 
 Nothing the production pipeline writes is changed.
 """
+
 import json
 import sys
 from datetime import datetime, timezone
@@ -27,8 +28,8 @@ from .config import HISTORY, WEB_DATA
 from .features import load_played
 
 SHADOW = HISTORY.parent / "history_shadow"
-RESCALE_TO_BLEND = True   # set by dc_reweight_check.py (its pre-registered rule)
-TOP_N = 3                 # how many likeliest scorelines to show
+RESCALE_TO_BLEND = True  # set by dc_reweight_check.py (its pre-registered rule)
+TOP_N = 3  # how many likeliest scorelines to show
 MODEL_NAME = "Dixon-Coles goal model"
 DRY_RUN = "--dry-run" in sys.argv
 
@@ -77,8 +78,9 @@ def build():
     aways = [m["away"] for m in matches]
     first = min(m["date"] for m in matches)
 
-    model = dc.fit(played["HomeTeam"], played["AwayTeam"], played["FTHG"], played["FTAG"],
-                   played["Date"], pd.Timestamp(first))
+    model = dc.fit(
+        played["HomeTeam"], played["AwayTeam"], played["FTHG"], played["FTAG"], played["Date"], pd.Timestamp(first)
+    )
     unseen = sorted((set(homes) | set(aways)) - set(model["teams"]))
     if unseen:
         print("WARNING: teams the goal model has never seen (they get average strengths):", unseen)
@@ -89,7 +91,7 @@ def build():
     p_blend = p_blend / p_blend.sum(axis=1, keepdims=True)
 
     grid = dc.rescale_to_outcomes(raw, p_blend) if RESCALE_TO_BLEND else raw
-    p_blend3 = (2 * p_blend + p_dc) / 3      # (logit + xgb + dc) / 3, since blend = (logit + xgb) / 2
+    p_blend3 = (2 * p_blend + p_dc) / 3  # (logit + xgb + dc) / 3, since blend = (logit + xgb) / 2
     p_blend3 = p_blend3 / p_blend3.sum(axis=1, keepdims=True)
     exp_home, exp_away = dc.expected_goals(grid)
 
@@ -100,22 +102,26 @@ def build():
         flat = grid[i].ravel()
         order = np.argsort(flat)[::-1][:TOP_N]
         tops = [{"home": int(j // side), "away": int(j % side), "p": round(float(flat[j]), 3)} for j in order]
-        out["matches"].append({
-            "date": m["date"],
-            "home": m["home"],
-            "away": m["away"],
-            "expected_goals": {"home": round(float(exp_home[i]), 2), "away": round(float(exp_away[i]), 2)},
-            "top_scores": tops,
-        })
-        shadow_matches.append({
-            "date": m["date"],
-            "home": m["home"],
-            "away": m["away"],
-            "p_blend2": {k: round(float(v), 4) for k, v in zip(("home", "draw", "away"), p_blend[i], strict=True)},
-            "p_dc": {k: round(float(v), 4) for k, v in zip(("home", "draw", "away"), p_dc[i], strict=True)},
-            "p_blend3": {k: round(float(v), 4) for k, v in zip(("home", "draw", "away"), p_blend3[i], strict=True)},
-            "grid": np.round(grid[i], 5).tolist(),
-        })
+        out["matches"].append(
+            {
+                "date": m["date"],
+                "home": m["home"],
+                "away": m["away"],
+                "expected_goals": {"home": round(float(exp_home[i]), 2), "away": round(float(exp_away[i]), 2)},
+                "top_scores": tops,
+            }
+        )
+        shadow_matches.append(
+            {
+                "date": m["date"],
+                "home": m["home"],
+                "away": m["away"],
+                "p_blend2": {k: round(float(v), 4) for k, v in zip(("home", "draw", "away"), p_blend[i], strict=True)},
+                "p_dc": {k: round(float(v), 4) for k, v in zip(("home", "draw", "away"), p_dc[i], strict=True)},
+                "p_blend3": {k: round(float(v), 4) for k, v in zip(("home", "draw", "away"), p_blend3[i], strict=True)},
+                "grid": np.round(grid[i], 5).tolist(),
+            }
+        )
         label = f"{m['home']} v {m['away']}"
         pb = "/".join(f"{x * 100:.0f}" for x in p_blend[i])
         pd_ = "/".join(f"{x * 100:.0f}" for x in p_dc[i])
@@ -124,8 +130,10 @@ def build():
 
     gap = float(np.abs(dc.outcome_probs(grid) - p_blend).max())
     agree = float((p_dc.argmax(axis=1) == p_blend.argmax(axis=1)).mean())
-    print(f"\ncheck: largest gap between grid outcome totals and the production blend: {gap:.4f} "
-          f"({'rescaled' if RESCALE_TO_BLEND else 'raw grids, so a gap is expected'})")
+    print(
+        f"\ncheck: largest gap between grid outcome totals and the production blend: {gap:.4f} "
+        f"({'rescaled' if RESCALE_TO_BLEND else 'raw grids, so a gap is expected'})"
+    )
     print(f"check: the goal model and the production blend pick the same outcome in {agree:.0%} of these matches")
 
     shadow = {

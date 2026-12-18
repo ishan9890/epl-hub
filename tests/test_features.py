@@ -24,15 +24,17 @@ def test_rolling_form_needs_three_previous_matches(league):
 
 
 def test_upcoming_fixtures_get_features_but_no_target(league):
-    upcoming = pd.DataFrame({
-        "Date": [league["Date"].max() + pd.Timedelta(days=7)],
-        "HomeTeam": ["A"],
-        "AwayTeam": ["D"],
-    })
+    upcoming = pd.DataFrame(
+        {
+            "Date": [league["Date"].max() + pd.Timedelta(days=7)],
+            "HomeTeam": ["A"],
+            "AwayTeam": ["D"],
+        }
+    )
     data, features = build_features(league, upcoming)
     row = data.iloc[-1]
     assert row["HomeTeam"] == "A" and np.isnan(row["target"])
-    assert row["diff_elo"] > 0          # the strong side is rated higher
+    assert row["diff_elo"] > 0  # the strong side is rated higher
     assert row[features].notna().all()
 
 

@@ -2,10 +2,20 @@ from pipeline.config import RAW, SEASONS
 from pipeline.download import read_football_csv
 
 # Candidate names. We are CHECKING which exist, not assuming.
-CANDIDATES = ["B365H", "B365D", "B365A",
-              "B365CH", "B365CD", "B365CA",
-              "AvgH", "AvgD", "AvgA",
-              "AvgCH", "AvgCD", "AvgCA"]
+CANDIDATES = [
+    "B365H",
+    "B365D",
+    "B365A",
+    "B365CH",
+    "B365CD",
+    "B365CA",
+    "AvgH",
+    "AvgD",
+    "AvgA",
+    "AvgCH",
+    "AvgCD",
+    "AvgCA",
+]
 
 first = True
 for season in SEASONS:

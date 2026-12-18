@@ -14,6 +14,7 @@ Rescaled-vs-raw and the top-scoreline statistics are printed for information onl
 Usage (project root, venv active):
     python -m pipeline.dc_reweight_check
 """
+
 import numpy as np
 
 from . import dixon_coles as dc

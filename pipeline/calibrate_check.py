@@ -70,8 +70,14 @@ def reliability(P, y):
     for b in range(len(EDGES) - 1):
         m = bucket == b
         if m.sum() >= 20:
-            rows.append((f"{EDGES[b]:.1f}-{min(EDGES[b + 1], 1.0):.1f}",
-                         int(m.sum()), float(p[m].mean()), float(outcome[m].mean())))
+            rows.append(
+                (
+                    f"{EDGES[b]:.1f}-{min(EDGES[b + 1], 1.0):.1f}",
+                    int(m.sum()),
+                    float(p[m].mean()),
+                    float(outcome[m].mean()),
+                )
+            )
     return rows
 
 
@@ -124,8 +130,10 @@ def main():
     print_reliability("RELIABILITY AFTER", Q, y)
     class_check(P, y)
 
-    print("\nDECISION (rule fixed in advance): adopt only if the improvement beats 2 SE "
-          f"AND calibration helped in at least {len(rows) - 1} of {len(rows)} blocks.")
+    print(
+        "\nDECISION (rule fixed in advance): adopt only if the improvement beats 2 SE "
+        f"AND calibration helped in at least {len(rows) - 1} of {len(rows)} blocks."
+    )
     if diff < -two_se and better >= len(rows) - 1:
         print("-> ADOPT temperature scaling.")
     else:

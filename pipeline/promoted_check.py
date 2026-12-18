@@ -38,10 +38,12 @@ def newly_arrived(played):
 
 def season_match_numbers(played):
     """(date, team) -> which match of the season this was for that team."""
-    rows = pd.concat([
-        played[["Date", "season", "HomeTeam"]].rename(columns={"HomeTeam": "team"}),
-        played[["Date", "season", "AwayTeam"]].rename(columns={"AwayTeam": "team"}),
-    ]).sort_values("Date", kind="stable")
+    rows = pd.concat(
+        [
+            played[["Date", "season", "HomeTeam"]].rename(columns={"HomeTeam": "team"}),
+            played[["Date", "season", "AwayTeam"]].rename(columns={"AwayTeam": "team"}),
+        ]
+    ).sort_values("Date", kind="stable")
     rows["n"] = rows.groupby(["season", "team"]).cumcount() + 1
     return {(r.Date, r.team): r.n for r in rows.itertuples()}
 
@@ -75,16 +77,16 @@ def team_view(preds, played):
 def row(name, g):
     gap = g["actual"] - g["expected"]
     two_se = 2 * gap.std(ddof=1) / np.sqrt(len(g))
-    print(f"{name:<34}{len(g):>8}{g['expected'].mean():>10.2f}{g['actual'].mean():>8.2f}"
-          f"{gap.mean():>+8.2f}{two_se:>8.2f}")
+    print(
+        f"{name:<34}{len(g):>8}{g['expected'].mean():>10.2f}{g['actual'].mean():>8.2f}{gap.mean():>+8.2f}{two_se:>8.2f}"
+    )
     return gap.mean(), two_se
 
 
 def main():
     played = load_played()
     preds = out_of_sample_blend()
-    print(f"{len(preds)} out-of-sample matches "
-          f"({preds['Date'].min():%d %b %Y} to {preds['Date'].max():%d %b %Y})")
+    print(f"{len(preds)} out-of-sample matches ({preds['Date'].min():%d %b %Y} to {preds['Date'].max():%d %b %Y})")
 
     print("\nTeams flagged as newly arrived, by season:")
     flagged = newly_arrived(played)
