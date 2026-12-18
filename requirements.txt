@@ -1,7 +1,10 @@
-pandas
-numpy
-scipy
-scikit-learn
-xgboost
-joblib
-requests
+# Exact versions the pipeline is tested and run with (Python 3.10).
+# Upgrade on purpose: bump a version here, re-run the tests and
+# `python -m pipeline.evaluate`, and commit the change on its own.
+pandas==2.3.3
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.2
+xgboost==3.2.0
+joblib==1.6.0
+requests==2.34.2
