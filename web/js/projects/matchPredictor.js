@@ -1,3 +1,4 @@
+import { formatUpdated } from "../api.js";
 import { kitColours, teamInfo } from "../teams.js";
 
 const KEYS = ["home", "draw", "away"];
@@ -140,12 +141,16 @@ function withSortTransition(rows, change) {
   document.startViewTransition(change).finished.then(clear, clear);
 }
 
+// True once the day after the round's last match has started (UTC), i.e. every game is over.
+function roundIsOver(lastDate, now = new Date()) {
+  const dayAfter = new Date(`${lastDate}T00:00:00Z`);
+  dayAfter.setUTCDate(dayAfter.getUTCDate() + 1);
+  return now >= dayAfter;
+}
+
 function trustNote(data) {
   const model = data.model;
-  const stamp = new Date(data.generated_at).toLocaleString("en-GB", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-  });
-  let text = `Updated ${stamp}.`;
+  let text = `${formatUpdated(data.generated_at)}.`;
   if (model?.test_matches) {
     text += ` On the latest ${model.test_matches} matches the model picked ${pct(model.accuracy)}% ` +
       `of results correctly, against ${pct(model.baseline_accuracy)}% for always choosing the most ` +
@@ -235,6 +240,12 @@ export function render(container, data) {
       trustNote(data),
     );
     return;
+  }
+
+  if (roundIsOver(dates[dates.length - 1])) {
+    container.append(el("div", "notice",
+      "This round has finished. Predictions for the next round have not been published yet, " +
+      "so the matches below are the last ones the model predicted."));
   }
 
   const entries = matches.map((m, i) => ({ m, row: fixture(m, i) }));

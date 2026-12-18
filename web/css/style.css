@@ -276,6 +276,17 @@ body {
   border-radius: 12px;
 }
 .notice p { margin: 0.25rem 0; }
+.retry {
+  margin-top: 0.75rem;
+  padding: 0.45rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--sheet);
+  background: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
 
 /* ---------- other tabs (restyled; redesigned properly in Part 3) ---------- */
 
