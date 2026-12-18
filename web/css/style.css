@@ -181,6 +181,13 @@ body {
 }
 .side { min-width: 0; }
 .side.away { text-align: right; }
+.team .table-pos {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-stretch: 100%;
+}
 
 .team {
   font-stretch: 75%;

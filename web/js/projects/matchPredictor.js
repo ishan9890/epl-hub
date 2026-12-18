@@ -47,6 +47,46 @@ function verdict(m) {
   return { key, text };
 }
 
+function teamName(name) {
+  const box = el("div", "team", name);
+  box.dataset.team = name;
+  return box;
+}
+
+function ordinal(n) {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th"}`;
+}
+
+// ---------- league positions (from the Table tab's data) ----------
+
+const TABLE_URL = "data/league_table.json";
+
+// Returns a Map of team name to league position, or null if the table is unavailable.
+async function loadPositions() {
+  try {
+    const response = await fetch(TABLE_URL);
+    if (!response.ok) return null;
+    const table = await response.json();
+    return new Map((table.rows ?? []).map((r) => [r.team, r.pos]));
+  } catch {
+    return null;
+  }
+}
+
+function attachPositions(rows, positions) {
+  for (const row of rows) {
+    for (const name of row.querySelectorAll(".team[data-team]")) {
+      const pos = positions.get(name.dataset.team);
+      if (!pos) continue;
+      const tag = el("span", "table-pos", ordinal(pos));
+      tag.setAttribute("aria-label", `, ${ordinal(pos)} in the table`);
+      name.append(tag);
+    }
+  }
+}
+
 function figure(value) {
   const box = el("div", "fig");
   box.append(el("span", "num", String(pct(value))), el("span", "pc", "%"));
@@ -65,13 +105,13 @@ function fixture(m, index) {
   row.style.setProperty("--dp", m.probs.draw * 100);
 
   const home = el("div", "side home");
-  home.append(el("div", "team", m.home), figure(m.probs.home));
+  home.append(teamName(m.home), figure(m.probs.home));
 
   const mid = el("div", "mid");
   mid.append(figure(m.probs.draw), el("small", "", "draw"));
 
   const away = el("div", "side away");
-  away.append(el("div", "team", m.away), figure(m.probs.away));
+  away.append(teamName(m.away), figure(m.probs.away));
 
   const sides = el("div", "sides");
   sides.append(home, mid, away);
@@ -285,6 +325,11 @@ export function render(container, data) {
   const trust = trustNote(data);
   container.append(list, trust);
   firstRender = false;
+
+  // league positions are extra context; show them if the table data loads
+  loadPositions().then((positions) => {
+    if (positions && list.isConnected) attachPositions(rows, positions);
+  });
 
   // scores arrive later; if the user has already left this tab, `list` is detached and we stop
   loadScores(data).then((scoreMap) => {
