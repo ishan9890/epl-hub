@@ -1,0 +1,3 @@
+-r requirements.txt
+# pytest 9.2.0 crashes at start-up (AttributeError in NodeId); stay on 8.x for now.
+pytest>=8,<9
