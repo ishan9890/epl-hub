@@ -68,3 +68,23 @@ export function kitColours(homeName, awayName) {
     ? { home: home.color, away: away.alt, clash: true }
     : { home: home.color, away: away.color, clash: true };
 }
+
+const INK = "#12281D";
+
+// How bright a colour looks (0 = black, 1 = white), using the standard WCAG formula.
+function luminance(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const channel = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+}
+
+// Choose white or dark text, whichever is easier to read on this background.
+export function textOn(hex) {
+  const L = luminance(hex);
+  const againstWhite = 1.05 / (L + 0.05);
+  const againstInk = (L + 0.05) / (luminance(INK) + 0.05);
+  return againstWhite >= againstInk ? "#FFFFFF" : INK;
+}
