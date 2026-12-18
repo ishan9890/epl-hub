@@ -119,7 +119,11 @@ epl-hub/
 │   ├── history_shadow/    # archived pre-match goal-model and 3-member-blend records (committed)
 │   └── raw/               # downloaded CSVs (not committed)
 ├── models/                # trained models and evaluation output (not committed)
-├── check_*.py, show_predictions.py, compare_snapshot.py   # small helper scripts
+├── scripts/               # helpers, run as `python -m scripts.<name>` from the repo root
+│   ├── compare_snapshot.py   # check the newest archive matches the site JSON
+│   ├── show_predictions.py   # print the current predictions
+│   ├── compare_eval.py       # compare evaluation.json with a saved baseline
+│   └── experiments/       # one-off check_*.py experiments, kept for reference
 └── requirements.txt
 ```
 
@@ -157,7 +161,7 @@ Then open <http://localhost:8000>.
 2. `python -m pipeline.download`, then `python -m pipeline.tracker` to score the finished round (it rewrites `web/data/tracker.json`, which step 3 regenerates anyway) and `python -m pipeline.shadow_check` to score the shadow models (read-only).
 3. `python -m pipeline.run_weekly --skip-download`, before the next round's first kickoff.
 4. `python -m pipeline.scores`, after step 3 (it reads the predictions that step 3 wrote). Use `--dry-run` to preview without writing.
-5. Check the printed fixtures (about 10 matches, no unknown-team warnings). Confirm that the new archive in `data/history/` matches `web/data/match_predictor.json` (`python compare_snapshot.py`) and that older archive files are not modified (`git status`).
+5. Check the printed fixtures (about 10 matches, no unknown-team warnings). Confirm that the new archive in `data/history/` matches `web/data/match_predictor.json` (`python -m scripts.compare_snapshot`) and that older archive files are not modified (`git status`).
 6. Commit and push the updated `web/data/*.json`, `data/history/` and `data/history_shadow/` files before the next round's first kickoff. The static site redeploys automatically.
 
 Useful flag: `--skip-download` reuses the CSVs already in `data/raw/`. To re-check the model after changing features or settings, run `python -m pipeline.evaluate`. If `run_weekly` is re-run, run `scores.py` again: the site only shows scores whose timestamp matches the predictions on screen.
