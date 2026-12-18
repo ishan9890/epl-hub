@@ -128,7 +128,7 @@ epl-hub/
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/epl-hub.git
+git clone https://github.com/ishan9890/epl-hub.git
 cd epl-hub
 python -m venv venv
 venv\Scripts\activate          # Windows (macOS/Linux: source venv/bin/activate)
