@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Check every pipeline module imports
+        run: |
+          for f in pipeline/*.py; do
+            m=$(basename "$f" .py)
+            python -c "import pipeline.$m" || exit 1
+          done
+      - name: Run tests
+        run: python -m pytest -q
+
+  site-checks:
+    name: Site checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          for f in $(find web/js -name '*.js'); do node --check "$f"; done
+      - name: Check site data is valid JSON
+        run: |
+          for f in web/data/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f" \
+              || { echo "Invalid JSON: $f"; exit 1; }
+          done
