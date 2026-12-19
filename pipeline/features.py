@@ -1,9 +1,11 @@
 import pandas as pd
 
-from .config import RAW, SEASONS, WINDOW
+from .config import RAW, SEASONS, USE_XG, WINDOW
 from .elo import compute_elo
+from .xg import attach_xg
 
 STATS = ["gf", "ga", "shots", "sot", "shots_against", "points"]
+XG_STATS = ["xg", "xga"]  # expected goals for and against (see xg.py)
 COLS = ["Date", "season", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR", "HS", "AS", "HST", "AST"]
 
 
@@ -72,8 +74,27 @@ def check_team_names(upcoming, played):
         print("Known names:", sorted(known))
 
 
-def build_features(played, upcoming=None):
+def is_xg_feature(name):
+    return any(name.endswith(f"_{s}_avg") or name == f"diff_{s}" for s in XG_STATS)
+
+
+def core_features(features):
+    """The features every match has. xG features are missing before Dec 2022, so rows
+    are kept or dropped on these alone; the models fill in the missing xG."""
+    return [f for f in features if not is_xg_feature(f)]
+
+
+def build_features(played, upcoming=None, use_xg=USE_XG):
+    """Feature table for played (and optionally upcoming) matches.
+
+    With use_xg, rolling expected goals for and against are added. played may already
+    carry xg_home / xg_away columns (tests do this); otherwise they are read from
+    data/raw/xg_*.csv.
+    """
     df = played.copy()
+    stats = STATS + XG_STATS if use_xg else STATS
+    if use_xg and not {"xg_home", "xg_away"} <= set(df.columns):
+        df = attach_xg(df)
 
     # THE TRICK: append upcoming fixtures as rows with no result yet
     if upcoming is not None:
@@ -95,6 +116,8 @@ def build_features(played, upcoming=None):
             "shots": df["HS"],
             "sot": df["HST"],
             "shots_against": df["AS"],
+            "xg": df.get("xg_home"),
+            "xga": df.get("xg_away"),
         }
     )
     away = pd.DataFrame(
@@ -108,18 +131,20 @@ def build_features(played, upcoming=None):
             "shots": df["AS"],
             "sot": df["AST"],
             "shots_against": df["HS"],
+            "xg": df.get("xg_away"),
+            "xga": df.get("xg_home"),
         }
     )
     tm = pd.concat([home, away]).sort_values(["team", "Date"]).reset_index(drop=True)
     tm["points"] = ((tm["gf"] > tm["ga"]) * 3 + (tm["gf"] == tm["ga"]) * 1).where(tm["gf"].notna() & tm["ga"].notna())
 
     # rolling averages of each team's PREVIOUS matches
-    for s in STATS:
+    for s in stats:
         tm[f"{s}_avg"] = tm.groupby("team")[s].transform(lambda x: x.shift(1).rolling(WINDOW, min_periods=3).mean())
     tm["rest_days"] = tm.groupby("team")["Date"].diff().dt.days.clip(upper=14)
 
     # back to one row per match
-    feat_cols = [f"{s}_avg" for s in STATS] + ["rest_days"]
+    feat_cols = [f"{s}_avg" for s in stats] + ["rest_days"]
     h = tm[tm["is_home"] == 1].set_index("match_id")[feat_cols].add_prefix("home_")
     a = tm[tm["is_home"] == 0].set_index("match_id")[feat_cols].add_prefix("away_")
     data = df.join(h).join(a)
@@ -137,7 +162,7 @@ def build_features(played, upcoming=None):
     data["diff_elo"] = data["home_elo"] - data["away_elo"]
 
     # difference features: how much better is the home side?
-    for s in STATS:
+    for s in stats:
         data[f"diff_{s}"] = data[f"home_{s}_avg"] - data[f"away_{s}_avg"]
 
     data["target"] = data["FTR"].map({"H": 0, "D": 1, "A": 2})

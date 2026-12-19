@@ -5,7 +5,7 @@ import numpy as np
 from sklearn.metrics import accuracy_score, log_loss
 
 from .config import MODELS
-from .features import build_features, load_played
+from .features import build_features, core_features, load_played
 from .models import MODEL_NAME, blend_proba, fit_blend
 
 TEST_SIZE = 380  # newest matches held back for a quick honest check
@@ -23,7 +23,7 @@ def train():
     played = load_played()
     data, features = build_features(played)
 
-    labeled = data.dropna(subset=["target"] + features).copy()
+    labeled = data.dropna(subset=["target"] + core_features(features)).copy()
     labeled["target"] = labeled["target"].astype(int)
     labeled = labeled.sort_values("Date").reset_index(drop=True)
 
