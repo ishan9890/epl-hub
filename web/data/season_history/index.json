@@ -1,0 +1,11 @@
+{
+  "season": "2627",
+  "projections": [
+    {
+      "file": "season_history/projection_2026-12-14.json",
+      "results_up_to": "2026-12-14",
+      "matches_played": 150,
+      "generated_at": "2026-12-19T08:36:25.406974+00:00"
+    }
+  ]
+}

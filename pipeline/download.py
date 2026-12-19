@@ -2,6 +2,7 @@ import pandas as pd
 
 from .config import CURRENT, OLD_SEASONS, RAW, SEASONS
 from .fixtures_fpl import download_fpl_fixtures
+from .xg import download_xg
 
 BASE = "https://www.football-data.co.uk/mmz4281/{}/E0.csv"
 FIXTURES = "https://www.football-data.co.uk/fixtures.csv"
@@ -31,6 +32,11 @@ def download(only_current=True, include_old=False):
             print(f"saved season {s}: {len(table)} matches")
         except Exception as err:
             print(f"COULD NOT download season {s}: {err}")
+
+    try:
+        download_xg(only_current=only_current)
+    except Exception as err:
+        print(f"COULD NOT download xG: {err}")
 
     try:
         download_fpl_fixtures()

@@ -59,7 +59,7 @@ All numbers come from `python -m pipeline.evaluate` and the experiment scripts: 
 - Score predictions: the rescaled scoreline tables gave an exact-score log loss of 3.022 against 3.104 for a Poisson baseline that uses league-average goals (-0.082 ± 0.032, better in all six blocks). The edge shrank to about zero in the last block (-0.001), so these predictions are labelled experimental. The single likeliest scoreline averaged a 12.9% probability and happened 9.8% of the time, which is why the site shows three scores and expected goals, not one predicted score.
 - Temperature scaling (one-parameter softening of the blend's probabilities, fitted walk-forward) improved log loss by 0.0012 ± 0.0028 over 1,107 matches. That is not distinguishable from zero, so no calibration step was added.
 - Adding five earlier seasons (2015/16 to 2019/20) to the training data improved the blend's log loss by 0.0048 ± 0.0070, which cannot be distinguished from zero (only 3 of 6 blocks improved), so it was not adopted. The test matches were fixed in advance, and both setups trained only on earlier matches.
-- Ten earlier seasons (2010/11 to 2019/20) with time-decay weights (half-life of three years, fixed in advance) improved the blend's log loss by 0.0054 ± 0.0057 over the same 1,369 test matches (better in 4 of 6 blocks). That falls just short of the pre-registered two-standard-error threshold, so it was not adopted. Logistic regression on its own gained 0.0087 ± 0.0072 (6 of 6 blocks), which is a candidate for a future pre-registered test. Run it with `python -m pipeline.download --old` and `python -m pipeline.seasons_check`.
+- Expected goals (xG), tested with `python -m pipeline.xg_check` under a rule written before the first run (adopt only if the blend gains more than 2 standard errors and is better in at least 4 of 6 blocks). Six features were added: each side's average xG for and against over its previous 5 matches, and their differences. On 1,369 test matches (to 14 December 2026) the blend got slightly worse: 0.9947 to 1.0009 log loss (+0.0062 ± 0.0063), better in only 1 of 6 blocks, with accuracy 0.524 to 0.518. So xG is not used by the production model (`USE_XG = False` in `config.py`). xG only exists from December 2022, so the first ~1,000 training matches have none and the first blocks learn xG from very little data; the gap closed to about zero in the last three blocks. A side check on matches with xG found 5-match xG form more informative than 5-match goal form, but most of that is already captured by Elo. The xG data is still downloaded every week so the test can be repeated with more history.
 - A diagnostic (`python -m pipeline.promoted_check`) compared expected and actual points for newly arrived teams over 387 out-of-sample team-matches. They earned 0.10 fewer points per match than predicted (±0.11), which cannot be distinguished from zero, so no promoted-team fix was made.
 - Benchmark against bookmakers (measurement only, never used as a feature): Bet365 closing odds, with the margin normalised away, scored 0.964 log loss on the same 1,329 matches against the blend's 0.994 (difference -0.029 ± 0.011, better in all six blocks). The blend covers roughly 70% of the distance from the baseline (1.072) to the closing odds, but not all of it; the market also sees late news such as line-ups.
 
@@ -85,6 +85,14 @@ The goal model and the 3-member blend are recorded the same way in `data/history
 
 The first tracked round (21-23 November, made by the earlier 20-feature blend) went 4 of 10 correct, with a log loss of 1.070 against a baseline of 1.048. With ten matches the standard error is about ±0.155 in log loss, so this says nothing about the model either way.
 
+## Season forecast
+
+The **Season** tab projects the final league table. `pipeline/season.py` takes every home and away pairing of this season's 20 clubs that has not been played yet, gives each one scoreline probabilities from the Dixon-Coles goal model (fitted on all results so far), and plays out the rest of the season 20,000 times with a fixed random seed. Clubs are ranked by points, then goal difference, then goals scored (head-to-head is ignored). For each club the tab shows expected final points with the range that covers the middle 80% of simulations, a strip showing how often it finished in each position, and its chances of the title, a top-five finish (the Premier League's Champions League places) and relegation.
+
+The goal model is used because the production blend's form features only exist for the next round, not for matches weeks away. Team strengths stay fixed for the rest of the season within each simulation, so the spread of outcomes is, if anything, slightly too narrow.
+
+Every weekly run saves that week's projection to `web/data/season_history/projection_<date of the last result>.json` and lists it in `web/data/season_history/index.json`. The Season tab has a picker for any earlier week, and a Move column shows each club's change in projected position since the previous week. Run it on its own with `python -m pipeline.season` (add `--dry-run` to print without writing).
+
 ## Project structure
 
 ```
@@ -93,6 +101,7 @@ epl-hub/
 │   ├── config.py          # paths and settings
 │   ├── download.py        # fetch results and fixtures
 │   ├── fixtures_fpl.py    # next-gameweek fixtures from the FPL API
+│   ├── xg.py              # expected goals per match (FPL data), saved to data/raw/xg_<season>.csv
 │   ├── elo.py             # Elo ratings built from the results
 │   ├── features.py        # feature engineering
 │   ├── models.py          # model definitions (one place for all of them)
@@ -104,11 +113,13 @@ epl-hub/
 │   ├── tracker.py         # score archived predictions against results
 │   ├── evaluate.py        # expanding-window evaluation and calibration
 │   ├── promoted_check.py  # experiment: promoted-team diagnostic
+│   ├── xg_check.py        # experiment: rolling xG features (pre-registered)
 │   ├── calibrate_check.py # experiment: temperature scaling
 │   ├── head_to_head.py    # experiment: paired tests between blend members
 │   ├── dc_check.py        # experiment: Dixon-Coles (pre-registered)
 │   ├── dc_reweight_check.py  # experiment: rescaled scoreline tables (pre-registered)
 │   ├── league_table.py    # build the league table JSON (with last-five form)
+│   ├── season.py          # simulate the rest of the season: projected final table, archived weekly
 │   └── run_weekly.py      # one command that runs everything except scores.py
 ├── web/                   # JavaScript: the website
 │   ├── index.html
@@ -198,6 +209,7 @@ Useful flag: `--skip-download` reuses the CSVs already in `data/raw/`. To re-che
 - Match results and statistics: [football-data.co.uk](https://www.football-data.co.uk)
 - Bookmaker odds, from the same football-data.co.uk files: used only for the benchmark above, never as a model input
 - Upcoming fixtures: the Fantasy Premier League API (unofficial and undocumented, so it may change without notice)
+- Expected goals (xG): the Opta xG that FPL publishes for every player, summed per team and match. Finished seasons come from the community archive at [vaastav/Fantasy-Premier-League](https://github.com/vaastav/Fantasy-Premier-League); the current season comes from the FPL API. Available from gameweek 16 of 2022/23. Understat blocks scripted downloads and FBref no longer has xG, so neither is used. Downloaded every week but not yet a model input (see Evaluation)
 - Elo ratings and the goal model: calculated in this project from the match results
 - Typeface: Archivo, loaded from Google Fonts
 
@@ -215,8 +227,9 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [x] Dixon-Coles goal model, run as a shadow model, with experimental score predictions on the site
 - [x] Tested and not adopted (no detectable gain): temperature scaling, five more seasons of history, ten more seasons with time-decay, a promoted-team fix
 - [x] Script to score the shadow 3-member blend and the score predictions on live rounds (`shadow_check.py`); not yet shown on the site
+- [x] Season forecast: projected final table, archived every week
 - [ ] Decide whether to promote the 3-member blend (rule written, see above)
-- [ ] xG data
+- [x] xG data, downloaded weekly; tested as a feature and not adopted yet (see Evaluation)
 - [ ] Revisit the draw underprediction only under the draw rule above
 - [ ] Elo charts
 

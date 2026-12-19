@@ -14,6 +14,7 @@ NAME_MAP = {
     "Coventry City": "Coventry",
     "Hull City": "Hull",
     "Ipswich Town": "Ipswich",
+    "Sheffield Utd": "Sheffield United",
 }
 
 
