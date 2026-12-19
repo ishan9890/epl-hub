@@ -9,6 +9,9 @@ on:
   schedule:
     # 06:00 UTC on Tuesdays and Fridays: after weekend and midweek rounds.
     - cron: "0 6 * * 2,5"
+    # 17:00 UTC the same days: football-data publishes pre-match odds on Tuesday
+    # and Friday afternoons, so this run picks up the odds the model uses.
+    - cron: "0 17 * * 2,5"
   workflow_dispatch:
 
 permissions:
@@ -82,6 +85,7 @@ jobs:
 
           Before merging:
           - [ ] about 10 fixtures, no unknown-team warnings in the run log
+          - [ ] the run log says every fixture was predicted with bookmaker odds (otherwise wait for the afternoon run)
           - [ ] only the newest files in data/history and data/history_shadow are added or changed
           - [ ] the Results tab looks right in the preview"
           fi
