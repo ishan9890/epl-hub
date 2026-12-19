@@ -83,7 +83,7 @@ function changeCell(row, previous) {
 }
 
 function table(projection, previous) {
-  const zones = projection.zones ?? { top: 4, relegated: 3 };
+  const zones = projection.zones ?? { top: 5, relegated: 3 };
   const n = projection.rows.length;
 
   const headRow = el("tr");
@@ -93,6 +93,7 @@ function table(projection, previous) {
   ];
   for (const [label, cls] of heads) {
     const th = el("th", cls);
+    if (label === `Top ${zones.top}`) th.title = "Chance of a Champions League place";
     if (label === "Exp. pts") {
       th.append(el("span", "wide-only", "Exp. "), "pts");   // just "pts" on phones
     } else {
@@ -137,7 +138,7 @@ function table(projection, previous) {
 
     tr.append(
       chanceCell(row.p_title, "title"),
-      chanceCell(row.p_top4, "top"),
+      chanceCell(row.p_champions_league, "top"),
       chanceCell(row.p_relegation, "down"),
       changeCell(row, previous),
     );
@@ -190,7 +191,9 @@ export function render(container, latest) {
   const note = el("p", "trust",
     `Each club's chances come from playing the rest of the season ${latest.simulations.toLocaleString("en-GB")} ` +
     "times with the goal model behind the score predictions. Exp. pts is the average final total, with the " +
-    "range that covers the middle 80% of outcomes underneath. Likely finish shades each of the 20 positions by " +
+    "range that covers the middle 80% of outcomes underneath. " +
+    `Top ${latest.zones?.top ?? 5} is the chance of a Champions League place. ` +
+    "Likely finish shades each of the 20 positions by " +
     `how often the club ended there. Move compares with the previous week's projection. ` +
     `${formatUpdated(latest.generated_at)}.`);
 
