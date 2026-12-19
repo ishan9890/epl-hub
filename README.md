@@ -13,7 +13,7 @@ A small end-to-end machine learning project that predicts the **next Premier Lea
 ```
 PYTHON PIPELINE (runs weekly, on your computer)           STATIC WEBSITE (in the browser)
   download results + fixtures                               reads web/data/*.json
-  -> Elo ratings + rolling-form features (no leakage)       -> Predictions, Table and
+  -> Elo, rolling form, bookmaker odds (no leakage)         -> Predictions, Table and
   -> train a blend of two models                               Results tabs
   -> write predictions to JSON, archive them  ------------->
   -> goal model: likely scores (experimental, shadow)
@@ -24,16 +24,17 @@ The JSON files in `web/data/` are the only link between the two halves. New proj
 
 ## The model
 
-**Features (23)**, all computed using only information available before kickoff:
+**Features (26)**, all computed using only information available before kickoff:
 
 - Rolling averages over each team's previous 5 games: goals scored and conceded, shots, shots on target, shots conceded, and points
 - Rest days since the last match
 - An **Elo rating** for each team, calculated from the match results already downloaded (no extra data source). Every team enters at 1450 the first time it appears in the data, with K = 20 and a home advantage of 65 rating points. The rating used for a match is the one **before** that match is played. There is no margin-of-victory term and no regression to the mean between seasons, and a team that leaves the data keeps its last rating. These settings were fixed in advance, not tuned.
 - Home-minus-away differences of the above
+- The betting market's home, draw and away probabilities: football-data.co.uk's **pre-match** average odds (Bet365 if the average is missing), inverted and divided by their sum to remove the bookmaker margin. Closing odds are never used, because they are not known when the predictions are made. See `pipeline/odds.py`.
 
 **Model (in production):** an equal-weight blend of logistic regression and a cautious XGBoost (shallow trees, few of them, with a minimum amount of data per leaf). In the calibration tables below, the blend is less overconfident than either logistic regression or the original XGBoost settings. The home/draw/away percentages on the site come from this blend.
 
-> **Status:** the Elo blend is live. It made the predictions for the 27-29 November round and later rounds. The earlier 21-23 November round was predicted by the previous 20-feature blend, and its archived predictions are kept unchanged, so the tracker says which model made each round.
+> **Status:** bookmaker odds were adopted as features on 19 December 2026, after the pre-registered test below; the tracker lists rounds from then on under the model name "Blend + Elo + odds". Before that, the Elo blend was live. It made the predictions for the 27-29 November round and later rounds. The earlier 21-23 November round was predicted by the previous 20-feature blend, and its archived predictions are kept unchanged, so the tracker says which model made each round.
 
 **Goal model (experimental, shadow):** a Dixon-Coles model gives each team an attack and a defence strength, turns them into expected goals, and uses Poisson maths to get a probability for every scoreline. It adds a small correction for low scores (0-0, 1-0, 0-1, 1-1) and gives older matches less weight (half-life of one year). Its settings were fixed in advance, not tuned. The site shows its three likeliest scorelines and the expected goals for each match. The scoreline table is rescaled so its home/draw/away totals equal the production blend's probabilities, which keeps the scores consistent with the percentages. It is not part of the production blend: a 3-member blend (logistic regression, cautious XGBoost, Dixon-Coles) is recorded before every round in `data/history_shadow/` so it can be scored on live matches.
 
@@ -61,7 +62,8 @@ All numbers come from `python -m pipeline.evaluate` and the experiment scripts: 
 - Adding five earlier seasons (2015/16 to 2019/20) to the training data improved the blend's log loss by 0.0048 ± 0.0070, which cannot be distinguished from zero (only 3 of 6 blocks improved), so it was not adopted. The test matches were fixed in advance, and both setups trained only on earlier matches.
 - Expected goals (xG), tested with `python -m pipeline.xg_check` under a rule written before the first run (adopt only if the blend gains more than 2 standard errors and is better in at least 4 of 6 blocks). Six features were added: each side's average xG for and against over its previous 5 matches, and their differences. On 1,369 test matches (to 14 December 2026) the blend got slightly worse: 0.9947 to 1.0009 log loss (+0.0062 ± 0.0063), better in only 1 of 6 blocks, with accuracy 0.524 to 0.518. So xG is not used by the production model (`USE_XG = False` in `config.py`). xG only exists from December 2022, so the first ~1,000 training matches have none and the first blocks learn xG from very little data; the gap closed to about zero in the last three blocks. A side check on matches with xG found 5-match xG form more informative than 5-match goal form, but most of that is already captured by Elo. The xG data is still downloaded every week so the test can be repeated with more history.
 - A diagnostic (`python -m pipeline.promoted_check`) compared expected and actual points for newly arrived teams over 387 out-of-sample team-matches. They earned 0.10 fewer points per match than predicted (±0.11), which cannot be distinguished from zero, so no promoted-team fix was made.
-- Benchmark against bookmakers (measurement only, never used as a feature): Bet365 closing odds, with the margin normalised away, scored 0.964 log loss on the same 1,329 matches against the blend's 0.994 (difference -0.029 ± 0.011, better in all six blocks). The blend covers roughly 70% of the distance from the baseline (1.072) to the closing odds, but not all of it; the market also sees late news such as line-ups.
+- Pre-match bookmaker odds as features, tested with `python -m pipeline.odds_check` under a rule written before the first run (adopt only if the blend gains more than 2 standard errors, is better in at least 4 of 6 blocks, and no block is worse by more than 0.01). Three features were added: the market's margin-free home, draw and away probabilities from the pre-match average odds. On the same 1,369 test matches as the xG test the blend improved from 0.9947 to 0.9822 log loss (-0.0125 ± 0.0082), better in all six blocks (-0.003 to -0.023), with accuracy 0.524 to 0.527. The rule passed, so odds are used in production (`USE_ODDS = True` in `config.py`). For information: the pre-match market on its own scored 0.9732, better than the blend with odds by 0.0090 ± 0.0073 (better in 4 of 6 blocks), so the model still does not beat the market it now learns from.
+- Benchmark against bookmakers (measurement only): Bet365 closing odds, with the margin normalised away, scored 0.964 log loss on the same 1,329 matches against the blend's 0.994 (difference -0.029 ± 0.011, better in all six blocks). The blend covers roughly 70% of the distance from the baseline (1.072) to the closing odds, but not all of it; the market also sees late news such as line-ups.
 
 **Honest caveats**
 
@@ -101,6 +103,7 @@ epl-hub/
 │   ├── config.py          # paths and settings
 │   ├── download.py        # fetch results and fixtures
 │   ├── fixtures_fpl.py    # next-gameweek fixtures from the FPL API
+│   ├── odds.py            # pre-match bookmaker odds as margin-free probabilities
 │   ├── xg.py              # expected goals per match (FPL data), saved to data/raw/xg_<season>.csv
 │   ├── elo.py             # Elo ratings built from the results
 │   ├── features.py        # feature engineering
@@ -114,6 +117,7 @@ epl-hub/
 │   ├── evaluate.py        # expanding-window evaluation and calibration
 │   ├── promoted_check.py  # experiment: promoted-team diagnostic
 │   ├── xg_check.py        # experiment: rolling xG features (pre-registered)
+│   ├── odds_check.py      # experiment: bookmaker odds as features (pre-registered)
 │   ├── calibrate_check.py # experiment: temperature scaling
 │   ├── head_to_head.py    # experiment: paired tests between blend members
 │   ├── dc_check.py        # experiment: Dixon-Coles (pre-registered)
@@ -189,7 +193,7 @@ GitHub Actions runs the same lint, format check and tests on every pull request 
 
 ### Automated
 
-The [Weekly update](.github/workflows/weekly-update.yml) workflow runs every Tuesday and Friday at 06:00 UTC, and on demand from the Actions tab (**Run workflow**). On a fresh checkout it runs `pipeline.run_weekly --all`, `pipeline.scores` and `scripts.compare_snapshot`, then opens or refreshes a pull request from the `automation/weekly-update` branch. A run where only timestamps changed publishes nothing. Review the pull request with the checklist in its description and merge it before the next round's first kickoff; merging redeploys the site.
+The [Weekly update](.github/workflows/weekly-update.yml) workflow runs every Tuesday and Friday at 06:00 UTC and again at 17:00 UTC (after football-data publishes the pre-match odds), and on demand from the Actions tab (**Run workflow**). On a fresh checkout it runs `pipeline.run_weekly --all`, `pipeline.scores` and `scripts.compare_snapshot`, then opens or refreshes a pull request from the `automation/weekly-update` branch. A run where only timestamps changed publishes nothing. Review the pull request with the checklist in its description and merge it before the next round's first kickoff; merging redeploys the site.
 
 The workflow needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** turned on. Pull requests opened by a workflow do not trigger the CI workflow themselves, so the run log of the Weekly update workflow is the check to read.
 
@@ -207,7 +211,7 @@ Useful flag: `--skip-download` reuses the CSVs already in `data/raw/`. To re-che
 ## Data sources
 
 - Match results and statistics: [football-data.co.uk](https://www.football-data.co.uk)
-- Bookmaker odds, from the same football-data.co.uk files: used only for the benchmark above, never as a model input
+- Bookmaker odds, from the same football-data.co.uk files: pre-match average odds as model features (from `E0_<season>.csv` for played matches and `fixtures.csv` for upcoming ones), and closing odds only for the benchmark above. football-data publishes pre-match odds on Tuesday and Friday afternoons; a fixture without odds yet is predicted by a copy of the blend trained without them, and the run log says how many fixtures had odds
 - Upcoming fixtures: the Fantasy Premier League API (unofficial and undocumented, so it may change without notice)
 - Expected goals (xG): the Opta xG that FPL publishes for every player, summed per team and match. Finished seasons come from the community archive at [vaastav/Fantasy-Premier-League](https://github.com/vaastav/Fantasy-Premier-League); the current season comes from the FPL API. Available from gameweek 16 of 2022/23. Understat blocks scripted downloads and FBref no longer has xG, so neither is used. Downloaded every week but not yet a model input (see Evaluation)
 - Elo ratings and the goal model: calculated in this project from the match results
@@ -222,6 +226,7 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [x] Blend of logistic regression and cautious XGBoost
 - [x] Elo ratings built from the results
 - [x] Bookmaker odds as a benchmark
+- [x] Pre-match bookmaker odds as features (pre-registered test passed, see Evaluation)
 - [x] Site redesign with team colours
 - [x] League table form guide and a redesigned Results tab
 - [x] Dixon-Coles goal model, run as a shadow model, with experimental score predictions on the site
