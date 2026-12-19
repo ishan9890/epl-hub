@@ -1,6 +1,6 @@
 import pandas as pd
 
-from .config import CURRENT, RAW, SEASONS
+from .config import CURRENT, OLD_SEASONS, RAW, SEASONS
 from .fixtures_fpl import download_fpl_fixtures
 from .xg import download_xg
 
@@ -19,9 +19,11 @@ def read_football_csv(url):
     return table
 
 
-def download(only_current=True):
+def download(only_current=True, include_old=False):
     RAW.mkdir(parents=True, exist_ok=True)
     seasons = [CURRENT] if only_current else SEASONS
+    if include_old:
+        seasons = OLD_SEASONS + seasons
 
     for s in seasons:
         try:
@@ -43,4 +45,6 @@ def download(only_current=True):
 
 
 if __name__ == "__main__":
-    download(only_current=False)
+    import sys
+
+    download(only_current=False, include_old="--old" in sys.argv)

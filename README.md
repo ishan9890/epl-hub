@@ -225,7 +225,7 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [x] Site redesign with team colours
 - [x] League table form guide and a redesigned Results tab
 - [x] Dixon-Coles goal model, run as a shadow model, with experimental score predictions on the site
-- [x] Tested and not adopted (no detectable gain): temperature scaling, five more seasons of history, a promoted-team fix
+- [x] Tested and not adopted (no detectable gain): temperature scaling, five more seasons of history, ten more seasons with time-decay, a promoted-team fix
 - [x] Script to score the shadow 3-member blend and the score predictions on live rounds (`shadow_check.py`); not yet shown on the site
 - [x] Season forecast: projected final table, archived every week
 - [ ] Decide whether to promote the 3-member blend (rule written, see above)

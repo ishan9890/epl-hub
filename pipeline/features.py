@@ -13,10 +13,13 @@ def parse_dates(series):
     return pd.to_datetime(series, dayfirst=True, format="mixed")
 
 
-def load_played():
-    """All matches that have already finished, oldest first."""
+def load_played(seasons=None):
+    """All matches that have already finished, oldest first.
+
+    seasons: football-data season codes to read; defaults to the production SEASONS.
+    """
     frames = []
-    for s in SEASONS:
+    for s in SEASONS if seasons is None else seasons:
         path = RAW / f"E0_{s}.csv"
         if path.exists():
             d = pd.read_csv(path)

@@ -42,12 +42,21 @@ def make_logit():
     )
 
 
-def fit_blend(X, y):
-    """Train both members of the blend. Returns a plain dict, which is safe to save."""
+def fit_blend(X, y, sample_weight=None):
+    """Train both members of the blend. Returns a plain dict, which is safe to save.
+
+    sample_weight: optional weight per training match (None means equal weights).
+    """
     return {
-        "logit": make_logit().fit(X, y),
-        "xgb_small": make_xgb_small().fit(X, y),
+        "logit": make_logit().fit(X, y, logisticregression__sample_weight=sample_weight),
+        "xgb_small": make_xgb_small().fit(X, y, sample_weight=sample_weight),
     }
+
+
+def decay_weights(dates, reference, half_life_days):
+    """Weight each match by 0.5 ** (age / half-life), age measured back from `reference`."""
+    age = (reference - dates).dt.days.to_numpy(dtype=float)
+    return 0.5 ** (age / half_life_days)
 
 
 def blend_proba(members, X):
