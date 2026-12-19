@@ -87,7 +87,7 @@ The first tracked round (21-23 November, made by the earlier 20-feature blend) w
 
 ## Season forecast
 
-The **Season** tab projects the final league table. `pipeline/season.py` takes every home and away pairing of this season's 20 clubs that has not been played yet, gives each one scoreline probabilities from the Dixon-Coles goal model (fitted on all results so far), and plays out the rest of the season 20,000 times with a fixed random seed. Clubs are ranked by points, then goal difference, then goals scored (head-to-head is ignored). For each club the tab shows expected final points with the range that covers the middle 80% of simulations, a strip showing how often it finished in each position, and its chances of the title, a top-four finish and relegation.
+The **Season** tab projects the final league table. `pipeline/season.py` takes every home and away pairing of this season's 20 clubs that has not been played yet, gives each one scoreline probabilities from the Dixon-Coles goal model (fitted on all results so far), and plays out the rest of the season 20,000 times with a fixed random seed. Clubs are ranked by points, then goal difference, then goals scored (head-to-head is ignored). For each club the tab shows expected final points with the range that covers the middle 80% of simulations, a strip showing how often it finished in each position, and its chances of the title, a top-five finish (the Premier League's Champions League places) and relegation.
 
 The goal model is used because the production blend's form features only exist for the next round, not for matches weeks away. Team strengths stay fixed for the rest of the season within each simulation, so the spread of outcomes is, if anything, slightly too narrow.
 

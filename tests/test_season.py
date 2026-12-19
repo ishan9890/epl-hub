@@ -108,3 +108,15 @@ def test_index_lists_archives_newest_first(tmp_path):
     index = season.update_index(tmp_path, {"season": "2627"})
     assert [p["results_up_to"] for p in index["projections"]] == ["2026-12-14", "2026-12-07"]
     assert index["projections"][0]["file"] == "season_history/projection_2026-12-14.json"
+
+
+def test_champions_league_chance_covers_the_top_five():
+    teams = [f"T{i}" for i in range(1, 8)]
+    standings = {t: {"played": 0, "points": 0, "gf": 0, "ga": 0} for t in teams}
+    # every simulation finishes in team order: T1 first, T7 last
+    positions = np.tile(np.arange(1, 8), (10, 1))
+    points = np.tile(np.arange(7, 0, -1), (10, 1)).astype(float)
+    summary = {r["team"]: r for r in season.summarise(teams, standings, points, positions)}
+
+    assert season.CHAMPIONS_LEAGUE == 5
+    assert [summary[t]["p_champions_league"] for t in teams] == [1, 1, 1, 1, 1, 0, 0]

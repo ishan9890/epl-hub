@@ -37,7 +37,7 @@ from .features import load_played
 N_SIMS = 20_000
 SEED = 20261218  # fixed, so the same inputs always give the same projection
 RELEGATED = 3
-TOP = 4
+CHAMPIONS_LEAGUE = 5  # Champions League places: four plus England's extra European Performance Spot
 MODEL_NAME = "Dixon-Coles goal model"
 HISTORY_DIR = WEB_DATA / "season_history"
 DRY_RUN = "--dry-run" in sys.argv
@@ -117,7 +117,7 @@ def summarise(teams, standings, points, positions):
                 "points_range": [int(np.percentile(points[:, i], 10)), int(np.percentile(points[:, i], 90))],
                 "expected_position": round(float(pos.mean()), 2),
                 "p_title": round(float(dist[0]), 4),
-                "p_top4": round(float(dist[:TOP].sum()), 4),
+                "p_champions_league": round(float(dist[:CHAMPIONS_LEAGUE].sum()), 4),
                 "p_relegation": round(float(dist[n_teams - RELEGATED :].sum()), 4),
                 "position_probs": [round(float(p), 4) for p in dist],
             }
@@ -150,7 +150,7 @@ def build_projection(n_sims=N_SIMS):
         "matches_remaining": len(fixtures),
         "simulations": n_sims,
         "model": {"name": MODEL_NAME, "seed": SEED},
-        "zones": {"top": TOP, "relegated": RELEGATED},
+        "zones": {"top": CHAMPIONS_LEAGUE, "relegated": RELEGATED},
         "rows": summarise(teams, standings, points, positions),
     }
 
@@ -185,12 +185,12 @@ def build_season_projection():
 
     print(f"\nprojected final table, season {projection['season']}, results up to {projection['results_up_to']}")
     print(f"({projection['matches_played']} played, {projection['matches_remaining']} left, {N_SIMS:,} simulations)")
-    print(f"{'#':>3} {'team':<16}{'now':>5}{'exp pts':>9}{'range':>10}{'title':>8}{'top 4':>8}{'down':>8}")
+    print(f"{'#':>3} {'team':<16}{'now':>5}{'exp pts':>9}{'range':>10}{'title':>8}{'top 5':>8}{'down':>8}")
     for r in projection["rows"]:
         rng = f"{r['points_range'][0]}-{r['points_range'][1]}"
         print(
             f"{r['projected_pos']:>3} {r['team']:<16}{r['points']:>5}{r['expected_points']:>9.1f}{rng:>10}"
-            f"{r['p_title'] * 100:>7.1f}%{r['p_top4'] * 100:>7.1f}%{r['p_relegation'] * 100:>7.1f}%"
+            f"{r['p_title'] * 100:>7.1f}%{r['p_champions_league'] * 100:>7.1f}%{r['p_relegation'] * 100:>7.1f}%"
         )
 
     save_json(WEB_DATA / "season_projection.json", projection)
