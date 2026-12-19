@@ -59,6 +59,7 @@ All numbers come from `python -m pipeline.evaluate` and the experiment scripts: 
 - Score predictions: the rescaled scoreline tables gave an exact-score log loss of 3.022 against 3.104 for a Poisson baseline that uses league-average goals (-0.082 ± 0.032, better in all six blocks). The edge shrank to about zero in the last block (-0.001), so these predictions are labelled experimental. The single likeliest scoreline averaged a 12.9% probability and happened 9.8% of the time, which is why the site shows three scores and expected goals, not one predicted score.
 - Temperature scaling (one-parameter softening of the blend's probabilities, fitted walk-forward) improved log loss by 0.0012 ± 0.0028 over 1,107 matches. That is not distinguishable from zero, so no calibration step was added.
 - Adding five earlier seasons (2015/16 to 2019/20) to the training data improved the blend's log loss by 0.0048 ± 0.0070, which cannot be distinguished from zero (only 3 of 6 blocks improved), so it was not adopted. The test matches were fixed in advance, and both setups trained only on earlier matches.
+- Ten earlier seasons (2010/11 to 2019/20) with time-decay weights (half-life of three years, fixed in advance) improved the blend's log loss by 0.0054 ± 0.0057 over the same 1,369 test matches (better in 4 of 6 blocks). That falls just short of the pre-registered two-standard-error threshold, so it was not adopted. Logistic regression on its own gained 0.0087 ± 0.0072 (6 of 6 blocks), which is a candidate for a future pre-registered test. Run it with `python -m pipeline.download --old` and `python -m pipeline.seasons_check`.
 - A diagnostic (`python -m pipeline.promoted_check`) compared expected and actual points for newly arrived teams over 387 out-of-sample team-matches. They earned 0.10 fewer points per match than predicted (±0.11), which cannot be distinguished from zero, so no promoted-team fix was made.
 - Benchmark against bookmakers (measurement only, never used as a feature): Bet365 closing odds, with the margin normalised away, scored 0.964 log loss on the same 1,329 matches against the blend's 0.994 (difference -0.029 ± 0.011, better in all six blocks). The blend covers roughly 70% of the distance from the baseline (1.072) to the closing odds, but not all of it; the market also sees late news such as line-ups.
 
@@ -212,7 +213,7 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [x] Site redesign with team colours
 - [x] League table form guide and a redesigned Results tab
 - [x] Dixon-Coles goal model, run as a shadow model, with experimental score predictions on the site
-- [x] Tested and not adopted (no detectable gain): temperature scaling, five more seasons of history, a promoted-team fix
+- [x] Tested and not adopted (no detectable gain): temperature scaling, five more seasons of history, ten more seasons with time-decay, a promoted-team fix
 - [x] Script to score the shadow 3-member blend and the score predictions on live rounds (`shadow_check.py`); not yet shown on the site
 - [ ] Decide whether to promote the 3-member blend (rule written, see above)
 - [ ] xG data
