@@ -33,6 +33,13 @@ def download(only_current=True, include_old=False):
         except Exception as err:
             print(f"COULD NOT download season {s}: {err}")
 
+    # Upcoming fixtures with their pre-match odds (see odds.py)
+    try:
+        read_football_csv(FIXTURES).to_csv(RAW / "fixtures.csv", index=False)
+        print("saved football-data fixtures and pre-match odds")
+    except Exception as err:
+        print(f"COULD NOT download football-data fixtures: {err}")
+
     try:
         download_xg(only_current=only_current)
     except Exception as err:

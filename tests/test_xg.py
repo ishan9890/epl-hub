@@ -115,7 +115,7 @@ def test_xg_features_are_added_only_when_asked(league):
         ["home_xg_avg", "home_xga_avg", "away_xg_avg", "away_xga_avg", "diff_xg", "diff_xga"]
     )
     assert all(is_xg_feature(f) for f in added)
-    assert core_features(extra) == plain
+    assert core_features(extra) == core_features(plain)
 
 
 def test_xg_features_only_use_earlier_matches(league):

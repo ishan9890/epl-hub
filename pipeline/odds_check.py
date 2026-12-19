@@ -25,7 +25,6 @@ import numpy as np
 from .config import MODELS
 from .evaluate import MIN_TRAIN, N_BLOCKS, load_labeled, per_match_loss
 from .odds import FEATURES as ODDS_FEATURES
-from .odds import attach_odds, load_odds
 from .xg_check import walk_forward
 
 Z = 2.0
@@ -58,11 +57,13 @@ def show(name, r):
 
 
 def main():
-    base, base_feats = load_labeled(use_xg=False)
-    with_odds = attach_odds(base, load_odds())
-    if len(with_odds) != len(base) or not (with_odds["Date"].values == base["Date"].values).all():
-        raise ValueError("adding odds changed the matches")
-    feats = base_feats + ODDS_FEATURES
+    base, base_feats = load_labeled(use_xg=False, use_odds=False)
+    with_odds, feats = load_labeled(use_xg=False, use_odds=True)
+    same = (base["Date"].values == with_odds["Date"].values).all() and (
+        base["HomeTeam"].values == with_odds["HomeTeam"].values
+    ).all()
+    if len(with_odds) != len(base) or not same or feats != base_feats + ODDS_FEATURES:
+        raise ValueError("adding odds changed the matches or the other features")
 
     test = with_odds.iloc[MIN_TRAIN:]
     print(f"{len(base)} labeled matches, {len(test)} test matches in {N_BLOCKS} blocks")

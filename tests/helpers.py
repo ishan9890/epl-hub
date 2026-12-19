@@ -14,4 +14,6 @@ def make_matches(rows):
     df["season"] = "2627"
     # Shots are not under test here; give them plausible constant values.
     df["HS"], df["AS"], df["HST"], df["AST"] = 12, 10, 4, 3
+    # Pre-match market probabilities, so tests never read odds from data/raw.
+    df["mkt_home"], df["mkt_draw"], df["mkt_away"] = 0.45, 0.27, 0.28
     return df

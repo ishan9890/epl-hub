@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
-from pipeline.features import build_features
+from pipeline.features import build_features, core_features
 
 
 def test_features_only_use_earlier_matches(league):
@@ -29,6 +31,9 @@ def test_upcoming_fixtures_get_features_but_no_target(league):
             "Date": [league["Date"].max() + pd.Timedelta(days=7)],
             "HomeTeam": ["A"],
             "AwayTeam": ["D"],
+            "mkt_home": [0.6],
+            "mkt_draw": [0.25],
+            "mkt_away": [0.15],
         }
     )
     data, features = build_features(league, upcoming)
@@ -42,3 +47,22 @@ def test_target_encoding_matches_result(league):
     data, _ = build_features(league)
     mapping = {"H": 0, "D": 1, "A": 2}
     assert (data["target"] == data["FTR"].map(mapping)).all()
+
+
+def test_odds_features_are_added_only_when_asked(league):
+    _, plain = build_features(league, use_odds=False)
+    data, extra = build_features(league, use_odds=True)
+    assert [f for f in extra if f not in plain] == ["mkt_home", "mkt_draw", "mkt_away"]
+    assert data["mkt_home"].eq(0.45).all()
+    assert core_features(extra) == core_features(plain)
+
+
+def test_fixture_without_odds_keeps_its_other_features(league, monkeypatch):
+    monkeypatch.setattr("pipeline.odds.RAW", Path("does-not-exist"))
+    upcoming = pd.DataFrame(
+        {"Date": [league["Date"].max() + pd.Timedelta(days=7)], "HomeTeam": ["A"], "AwayTeam": ["D"]}
+    )
+    data, features = build_features(league, upcoming, use_odds=True)
+    row = data.iloc[-1]
+    assert row[["mkt_home", "mkt_draw", "mkt_away"]].isna().all()
+    assert row[core_features(features)].notna().all()

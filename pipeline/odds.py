@@ -62,6 +62,8 @@ def load_odds(seasons=None):
         path = RAW / f"E0_{s}.csv"
         if path.exists():
             frames.append(_with_probabilities(pd.read_csv(path, encoding="latin-1")))
+    if not frames:
+        return pd.DataFrame(columns=KEYS + FEATURES)
     odds = pd.concat(frames, ignore_index=True)
     return odds.drop_duplicates(KEYS, keep="last")
 
@@ -77,7 +79,15 @@ def load_fixture_odds():
     return _with_probabilities(fx).drop_duplicates(KEYS, keep="last")
 
 
-def attach_odds(df, odds):
+def attach_odds(df, odds, keys=KEYS):
     """Add the odds columns to a match table by date and teams (missing -> NaN)."""
     df = df.drop(columns=[c for c in FEATURES if c in df.columns])
-    return df.merge(odds[KEYS + FEATURES], on=KEYS, how="left", validate="many_to_one")
+    odds = odds.drop_duplicates(keys, keep="last")
+    return df.merge(odds[keys + FEATURES], on=keys, how="left", validate="many_to_one")
+
+
+def attach_fixture_odds(upcoming):
+    """Add the odds of upcoming fixtures, matched on the two teams only: a pairing is
+    played once per season, and the fixture lists (FPL, football-data) can disagree
+    on the date of a late kick-off. Fixtures without published odds get NaN."""
+    return attach_odds(upcoming, load_fixture_odds(), keys=["HomeTeam", "AwayTeam"])

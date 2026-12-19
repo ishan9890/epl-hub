@@ -1,7 +1,9 @@
 import pandas as pd
 
-from .config import RAW, SEASONS, USE_XG, WINDOW
+from .config import RAW, SEASONS, USE_ODDS, USE_XG, WINDOW
 from .elo import compute_elo
+from .odds import FEATURES as ODDS_FEATURES
+from .odds import attach_fixture_odds, attach_odds, is_odds_feature, load_odds
 from .xg import attach_xg
 
 STATS = ["gf", "ga", "shots", "sot", "shots_against", "points"]
@@ -82,26 +84,35 @@ def is_xg_feature(name):
 
 
 def core_features(features):
-    """The features every match has. xG features are missing before Dec 2022, so rows
-    are kept or dropped on these alone; the models fill in the missing xG."""
-    return [f for f in features if not is_xg_feature(f)]
+    """The features every match has. xG features are missing before Dec 2022 and odds
+    can be missing for a fixture, so rows are kept or dropped on these alone; the
+    models fill in anything missing."""
+    return [f for f in features if not is_xg_feature(f) and not is_odds_feature(f)]
 
 
-def build_features(played, upcoming=None, use_xg=USE_XG):
+def build_features(played, upcoming=None, use_xg=USE_XG, use_odds=USE_ODDS):
     """Feature table for played (and optionally upcoming) matches.
 
     With use_xg, rolling expected goals for and against are added. played may already
     carry xg_home / xg_away columns (tests do this); otherwise they are read from
     data/raw/xg_*.csv.
+
+    With use_odds, the market's pre-match home/draw/away probabilities are added
+    (see odds.py). played and upcoming may already carry the mkt_* columns (tests do
+    this); otherwise they are read from data/raw/E0_*.csv and data/raw/fixtures.csv.
     """
     df = played.copy()
     stats = STATS + XG_STATS if use_xg else STATS
     if use_xg and not {"xg_home", "xg_away"} <= set(df.columns):
         df = attach_xg(df)
+    if use_odds and not set(ODDS_FEATURES) <= set(df.columns):
+        df = attach_odds(df, load_odds())
 
     # THE TRICK: append upcoming fixtures as rows with no result yet
     if upcoming is not None:
         up = upcoming.copy()
+        if use_odds and not set(ODDS_FEATURES) <= set(up.columns):
+            up = attach_fixture_odds(up)
         up["season"] = df["season"].iloc[-1]
         df = pd.concat([df, up], ignore_index=True)
 
@@ -170,4 +181,6 @@ def build_features(played, upcoming=None, use_xg=USE_XG):
 
     data["target"] = data["FTR"].map({"H": 0, "D": 1, "A": 2})
     features = [c for c in data.columns if c.startswith(("home_", "away_", "diff_"))]
+    if use_odds:
+        features += ODDS_FEATURES
     return data, features
