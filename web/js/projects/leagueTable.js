@@ -1,5 +1,5 @@
 import { formatUpdated } from "../api.js";
-import { teamInfo } from "../teams.js";
+import { teamInfo, textOn } from "../teams.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -8,7 +8,6 @@ function el(tag, className, text) {
   return node;
 }
 
-const INK = "#12281D";
 const WORDS = { W: "win", D: "draw", L: "loss" };
 const RELEGATED = 3;   // the bottom three Premier League clubs go down
 
@@ -24,24 +23,6 @@ const COLUMNS = [
   { key: "gd", label: "GD" },
   { key: "points", label: "Pts", className: "pts" },
 ];
-
-// How bright a colour looks (0 = black, 1 = white), using the standard WCAG formula.
-function luminance(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const channel = (v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
-}
-
-// Choose white or dark text, whichever is easier to read on this background.
-function textOn(hex) {
-  const L = luminance(hex);
-  const againstWhite = 1.05 / (L + 0.05);
-  const againstInk = (L + 0.05) / (luminance(INK) + 0.05);
-  return againstWhite >= againstInk ? "#FFFFFF" : INK;
-}
 
 function formCell(form, team) {
   const td = el("td", "form-cell");
