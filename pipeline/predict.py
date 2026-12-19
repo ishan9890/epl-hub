@@ -5,7 +5,7 @@ import joblib
 import pandas as pd
 
 from .config import HISTORY, MODELS, WEB_DATA
-from .features import build_features, check_team_names, load_played, load_upcoming
+from .features import build_features, check_team_names, is_xg_feature, load_played, load_upcoming
 from .models import blend_proba
 
 LABELS = ["home", "draw", "away"]
@@ -65,7 +65,8 @@ def predict_next_matchweek():
     check_team_names(upcoming, played)
     print(upcoming)
 
-    data, _ = build_features(played, upcoming)
+    # build the same features the saved model was trained on
+    data, _ = build_features(played, upcoming, use_xg=any(is_xg_feature(f) for f in features))
     rows = data[data["FTR"].isna()]
     missing = int(rows[features].isna().any(axis=1).sum())
     if missing:

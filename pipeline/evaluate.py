@@ -4,7 +4,7 @@ import numpy as np
 from sklearn.metrics import log_loss
 
 from .config import MODELS
-from .features import build_features, load_played
+from .features import build_features, core_features, load_played
 from .models import make_logit, make_xgb, make_xgb_small
 
 N_BLOCKS = 6  # how many test blocks
@@ -39,10 +39,12 @@ FITTERS = {
 }
 
 
-def load_labeled():
+def load_labeled(use_xg=None):
+    """Finished matches with features. Rows are chosen on the core features only, so the
+    same matches are used with or without xG (use_xg=None follows config.USE_XG)."""
     played = load_played()
-    data, features = build_features(played)
-    labeled = data.dropna(subset=["target"] + features).copy()
+    data, features = build_features(played) if use_xg is None else build_features(played, use_xg=use_xg)
+    labeled = data.dropna(subset=["target"] + core_features(features)).copy()
     labeled["target"] = labeled["target"].astype(int)
     labeled = labeled.sort_values("Date").reset_index(drop=True)
     return labeled, features
