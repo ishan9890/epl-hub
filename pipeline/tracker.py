@@ -7,10 +7,29 @@ import pandas as pd
 
 from .config import CURRENT, HISTORY, WEB_DATA
 from .features import load_played
+from .odds import FEATURES as ODDS_FEATURES
+from .odds import attach_odds, load_odds
 
 LABELS = ["home", "draw", "away"]
 RESULT_NAME = {"H": "home", "D": "draw", "A": "away"}
 MIN_P = 1e-6  # stops log(0) from blowing up
+
+
+def market_for(row):
+    """The bookmakers' pre-match probabilities for one prediction, or None.
+
+    Uses the ones saved with the prediction. Rounds archived before those were saved fall
+    back to the pre-match (never closing) odds in the results file, once the match is played.
+    """
+    saved = getattr(row, "market", None)
+    if isinstance(saved, dict):
+        return {k: float(saved[k]) for k in LABELS}
+    p = [getattr(row, c, None) for c in ODDS_FEATURES]
+    return None if any(pd.isna(x) for x in p) else {k: round(float(x), 3) for k, x in zip(LABELS, p, strict=True)}
+
+
+def log_loss_of(probs, actual):
+    return -math.log(max(probs[actual], MIN_P))
 
 
 def date_label(first, last):
@@ -40,6 +59,7 @@ def load_snapshots(history_dir):
                     "p_draw": float(m["probs"]["draw"]),
                     "p_away": float(m["probs"]["away"]),
                     "pick": m["pick"],
+                    "market": m.get("market"),
                     "model_name": snap.get("model", {}).get("model_name", "XGBoost (original)"),
                 }
             )
@@ -51,18 +71,20 @@ def attach_results(preds, played):
     preds = preds.reset_index(drop=True)
     preds["pid"] = preds.index
 
-    res = played[["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"]].rename(
+    odds = [c for c in ODDS_FEATURES if c in played.columns]
+    res = played[["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"] + odds].rename(
         columns={"Date": "result_date", "HomeTeam": "home", "AwayTeam": "away"}
     )
     cand = preds[["pid", "home", "away", "date"]].merge(res, on=["home", "away"], how="inner")
     cand = cand[(cand["result_date"] - cand["date"]).abs().dt.days <= 3]
-    cand = cand.drop_duplicates("pid")[["pid", "FTHG", "FTAG", "FTR"]]
+    cand = cand.drop_duplicates("pid")[["pid", "FTHG", "FTAG", "FTR"] + odds]
     return preds.merge(cand, on="pid", how="left")
 
 
 def score_rounds(preds, played):
     """Score every saved round. Returns (rounds, summary)."""
     tot = {"n": 0, "correct": 0, "ll": 0.0, "b_correct": 0, "b_ll": 0.0, "pending": 0}
+    versus = {"n": 0, "model_correct": 0, "market_correct": 0, "model_ll": 0.0, "market_ll": 0.0}
     draw_stats = {}  # model_name -> [matches played, sum of predicted draw probability, actual draws]
     rounds = []
 
@@ -78,6 +100,7 @@ def score_rounds(preds, played):
         matches = []
         n = correct = b_correct = 0
         ll = b_ll = 0.0
+        market_losses = []
         model = grp["model_name"].iloc[0]
 
         for r in grp.sort_values("date").itertuples():
@@ -88,6 +111,7 @@ def score_rounds(preds, played):
                 "away": r.away,
                 "probs": probs,
                 "pick": r.pick,
+                "market": market_for(r),
                 "result": None,
                 "score": None,
                 "correct": None,
@@ -95,7 +119,7 @@ def score_rounds(preds, played):
             }
             if isinstance(r.FTR, str):
                 actual = RESULT_NAME[r.FTR]
-                loss = -math.log(max(probs[actual], MIN_P))
+                loss = log_loss_of(probs, actual)
                 m.update(
                     result=actual,
                     score=f"{int(r.FTHG)}-{int(r.FTAG)}",
@@ -106,7 +130,15 @@ def score_rounds(preds, played):
                 correct += int(r.pick == actual)
                 ll += loss
                 b_correct += int(base_pick == actual)
-                b_ll += -math.log(max(base[actual], MIN_P))
+                b_ll += log_loss_of(base, actual)
+                if m["market"]:
+                    market = m["market"]
+                    market_losses.append(log_loss_of(market, actual))
+                    versus["n"] += 1
+                    versus["model_correct"] += int(r.pick == actual)
+                    versus["market_correct"] += int(max(market, key=market.get) == actual)
+                    versus["model_ll"] += loss
+                    versus["market_ll"] += market_losses[-1]
                 d = draw_stats.setdefault(model, [0, 0.0, 0])
                 d[0] += 1
                 d[1] += probs["draw"]
@@ -127,6 +159,8 @@ def score_rounds(preds, played):
                 "correct": correct,
                 "log_loss": round(ll / n, 3) if n else None,
                 "baseline_log_loss": round(b_ll / n, 3) if n else None,
+                # only when every played match has odds, so it covers the same matches as log_loss
+                "market_log_loss": round(sum(market_losses) / n, 3) if n and len(market_losses) == n else None,
             }
         )
         tot["n"] += n
@@ -162,6 +196,15 @@ def score_rounds(preds, played):
                 for name, d in draw_stats.items()
             ],
         )
+    v = versus["n"]
+    if v:  # both sides are scored on exactly the same matches
+        summary["market"] = {
+            "n": v,
+            "model_accuracy": round(versus["model_correct"] / v, 3),
+            "market_accuracy": round(versus["market_correct"] / v, 3),
+            "model_log_loss": round(versus["model_ll"] / v, 3),
+            "market_log_loss": round(versus["market_ll"] / v, 3),
+        }
     return rounds, summary
 
 
@@ -220,7 +263,7 @@ def save(out, out_file):
 def build_tracker(history_dir=HISTORY, out_file=None):
     out_file = out_file or (WEB_DATA / "tracker.json")
     Path(history_dir).mkdir(parents=True, exist_ok=True)
-    played = load_played()
+    played = attach_odds(load_played(), load_odds())
 
     predicted, covered = [], set()
     summary = {"rounds": 0, "matches_played": 0, "matches_pending": 0}

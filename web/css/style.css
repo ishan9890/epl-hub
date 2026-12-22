@@ -537,7 +537,8 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
-.likely, .xg {
+.market { margin-top: 0.4rem; color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.likely, .xg, .market {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -552,7 +553,11 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 }
 
 .trust.score-note { margin: 1.5rem 0 0; }
+.score-note + .score-note { margin-top: 0.75rem; padding-top: 0; border-top: 0; }
 .score-note + .trust { margin-top: 0.75rem; padding-top: 0; border-top: 0; }
+@media (max-width: 520px) {
+  .market { column-gap: 0.55rem; }  /* keeps all three on one line */
+}
 /* ---------- season forecast ---------- */
 
 .view-controls { display: flex; align-items: flex-end; }

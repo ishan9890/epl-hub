@@ -93,6 +93,29 @@ function figure(value) {
   return box;
 }
 
+// The bookmakers' view of the same match. Older data files have no market field.
+function marketLine(m) {
+  const box = el("div", "market");
+  box.append(el("span", "lbl", "Bookmakers"));
+  const names = { home: teamInfo(m.home).code, draw: "Draw", away: teamInfo(m.away).code };
+  for (const key of KEYS) {
+    const item = el("span", "tm");
+    item.append(el("span", "", names[key]), el("b", "", `${pct(m.market[key])}%`));
+    box.append(item);
+  }
+  return box;
+}
+
+function marketNote(matches) {
+  const missing = matches.filter((m) => !m.market).length;
+  let text = "Bookmakers shows the average pre-match odds as percentages, with the bookmakers' margin removed. " +
+    "The model uses these odds as one of its inputs, so the two often agree.";
+  if (missing > 0) {
+    text += ` Odds were not published yet for ${missing} of these matches.`;
+  }
+  return el("p", "trust score-note", text);
+}
+
 function fixture(m, index) {
   const kit = kitColours(m.home, m.away);
   const v = verdict(m);
@@ -134,6 +157,7 @@ function fixture(m, index) {
   meta.append(el("span", "", v.text), el("span", "when", dayShort(m.date)));
 
   row.append(sides, tape, meta);
+  if (m.market) row.append(marketLine(m));
   return row;
 }
 
@@ -323,7 +347,9 @@ export function render(container, data) {
 
   drawList(list, entries, mode);
   const trust = trustNote(data);
-  container.append(list, trust);
+  container.append(list);
+  if (matches.some((m) => m.market)) container.append(marketNote(matches));
+  container.append(trust);
   firstRender = false;
 
   // league positions are extra context; show them if the table data loads

@@ -8,9 +8,16 @@ import pandas as pd
 from .config import HISTORY, MODELS, WEB_DATA
 from .features import build_features, check_team_names, is_xg_feature, load_played, load_upcoming
 from .models import blend_proba
-from .odds import is_odds_feature
+from .odds import FEATURES as ODDS_FEATURES
+from .odds import attach_fixture_odds, is_odds_feature
 
 LABELS = ["home", "draw", "away"]
+
+
+def market_probs(row):
+    """The bookmakers' margin-free probabilities for one fixture, or None if not published yet."""
+    p = [float(row[c]) for c in ODDS_FEATURES]
+    return None if any(np.isnan(p)) else {k: round(v, 3) for k, v in zip(LABELS, p, strict=True)}
 
 
 def write_json(out):
@@ -76,6 +83,8 @@ def predict_next_matchweek():
         use_odds=bool(odds_features),
     )
     rows = data[data["FTR"].isna()]
+    if not set(ODDS_FEATURES) <= set(rows.columns):  # the market is shown even if the model does not use it
+        rows = attach_fixture_odds(rows).set_index(rows.index)
     core = [f for f in features if not is_odds_feature(f)]
     missing = int(rows[core].isna().any(axis=1).sum())
     if missing:
@@ -105,6 +114,7 @@ def predict_next_matchweek():
                 "probs": {k: round(float(v), 3) for k, v in zip(LABELS, p, strict=True)},
                 "pick": LABELS[int(p.argmax())],
                 "uses_odds": bool(used_odds),
+                "market": market_probs(r),
             }
         )
 

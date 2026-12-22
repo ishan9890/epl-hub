@@ -38,6 +38,24 @@ function stat(value, label, compare) {
   return box;
 }
 
+// Model and bookmakers, scored on exactly the same matches.
+function marketComparison(market) {
+  const box = el("div", "versus");
+  box.append(el("p", "board-label", "Against the bookmakers"));
+  const gap = market.model_log_loss - market.market_log_loss;
+  const lead = gap === 0 ? "They are level so far."
+    : `${gap < 0 ? "The model is" : "The bookmakers are"} ahead so far.`;
+  box.append(
+    el("p", "", `Log loss over ${market.n} matches: model ${market.model_log_loss.toFixed(3)}, ` +
+      `bookmakers ${market.market_log_loss.toFixed(3)}. ${lead} ` +
+      `Results picked correctly: model ${pct(market.model_accuracy)}, bookmakers ${pct(market.market_accuracy)}.`),
+    el("p", "muted", "Bookmakers means the average pre-match odds with the margin removed. " +
+      "Beating them is much harder than beating the baseline." +
+      (market.n < 100 ? " With this few matches, the gap between the two is mostly luck." : "")),
+  );
+  return box;
+}
+
 function scoreboard(summary) {
   const box = el("div", "notice");
   if (!summary || summary.matches_played === 0) {
@@ -75,6 +93,8 @@ function scoreboard(summary) {
       "Small sample: with this few matches the numbers are mostly luck. " +
       "Wait for several more rounds before judging the model."));
   }
+
+  if (summary.market) box.append(marketComparison(summary.market));
 
   const draws = summary.draws_by_model ?? [];
   if (draws.length > 0) {
@@ -162,6 +182,9 @@ function roundBlock(round, open) {
         el("span", "", `Log loss ${round.log_loss.toFixed(3)}`),
         el("span", "", `Baseline log loss ${round.baseline_log_loss.toFixed(3)}`),
       );
+      if (typeof round.market_log_loss === "number") {
+        stats.append(el("span", "", `Bookmakers log loss ${round.market_log_loss.toFixed(3)}`));
+      }
       if (round.pending) stats.append(el("span", "", `${round.pending} not played yet`));
     } else {
       stats.append(el("span", "", `Waiting for results, ${round.pending} matches`));
