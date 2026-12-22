@@ -13,8 +13,8 @@ A small end-to-end machine learning project that predicts the **next Premier Lea
 ```
 PYTHON PIPELINE (runs weekly, on your computer)           STATIC WEBSITE (in the browser)
   download results + fixtures                               reads web/data/*.json
-  -> Elo, rolling form, bookmaker odds (no leakage)         -> Predictions, Table and
-  -> train a blend of two models                               Results tabs
+  -> Elo, rolling form, bookmaker odds (no leakage)         -> Predictions, Table, Season,
+  -> train a blend of two models                               Ratings and Results tabs
   -> write predictions to JSON, archive them  ------------->
   -> goal model: likely scores (experimental, shadow)
   -> score archived predictions against real results
@@ -109,6 +109,7 @@ epl-hub/
 │   ├── odds.py            # pre-match bookmaker odds as margin-free probabilities
 │   ├── xg.py              # expected goals per match (FPL data), saved to data/raw/xg_<season>.csv
 │   ├── elo.py             # Elo ratings built from the results
+│   ├── elo_history.py     # each club's rating after every match this season, for the Ratings tab
 │   ├── features.py        # feature engineering
 │   ├── models.py          # model definitions (one place for all of them)
 │   ├── train.py           # train the blend, save it
@@ -241,7 +242,7 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [ ] Decide whether to promote the 3-member blend (rule written, see above)
 - [x] xG data, downloaded weekly; tested as a feature and not adopted yet (see Evaluation)
 - [ ] Revisit the draw underprediction only under the draw rule above
-- [ ] Elo charts
+- [x] Elo charts: a Ratings tab with every club's rating through the season
 
 ## License
 

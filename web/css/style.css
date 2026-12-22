@@ -611,3 +611,65 @@ th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
   }
   .season .move { width: auto; }
 }
+
+/* ---------- team ratings (Elo) ---------- */
+
+.elo-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin-top: 1.5rem; }
+
+.elo-readout { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.5rem; margin-top: 1.25rem; }
+.elo-name { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.elo-key { flex: none; width: 1.1rem; height: 3px; border-radius: 999px; }
+.elo-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+.elo-value .num {
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 1.05;
+}
+.elo-value .when, .elo-match { color: var(--muted); font-size: 0.875rem; }
+.elo-match { min-height: 2.7em; line-height: 1.35; }
+
+.elo-chart { height: 380px; margin-top: 0.5rem; touch-action: pan-y; cursor: crosshair; }
+.elo-chart svg { display: block; }
+.elo-chart text { font-family: var(--font); fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.elo-chart .end-label { fill: var(--ink); font-size: 14px; font-weight: 700; font-stretch: 75%; }
+.elo-chart path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.elo-chart .other { stroke: var(--stone); stroke-width: 1; opacity: 0.7; }
+.elo-chart .picked { stroke-width: 2.5; }
+.elo-chart .dot { stroke: var(--sheet); stroke-width: 2; }
+.elo-chart .crosshair { stroke: var(--muted); stroke-width: 1; }
+.elo-chart .crosshair[hidden] { display: none; }
+.elo-chart .grid, .spark .grid { stroke: var(--rule); stroke-width: 1; }
+
+.club-pick {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.club-pick:hover .club-name { text-decoration: underline; text-underline-offset: 3px; }
+.elo tr.is-picked td { background: var(--chalk); }
+.elo-change { font-weight: 600; color: var(--muted); }
+.elo-change[data-dir="up"] { color: var(--good); }
+.elo-change[data-dir="down"] { color: var(--bad); }
+.elo .spark-cell { text-align: left; padding-left: 1.5rem; }
+.spark { display: block; }
+.spark-line { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark-dot { fill: var(--ink); }
+
+@media (max-width: 560px) {
+  .elo-chart { height: 300px; }
+  .elo-controls .picker { flex: 1 1 0; min-width: 0; }
+  .elo-controls select { width: 100%; }
+  .elo-match { min-height: 4.05em; }
+}
+/* five tabs have to fit on one line on a phone */
+@media (max-width: 420px) {
+  #nav { gap: 0.8rem; font-size: 0.9375rem; }
+}
+@media (max-width: 340px) {
+  #nav { gap: 0.6rem; font-size: 0.8125rem; }
+}

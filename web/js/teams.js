@@ -88,3 +88,18 @@ export function textOn(hex) {
   const againstInk = (L + 0.05) / (luminance(INK) + 0.05);
   return againstWhite >= againstInk ? "#FFFFFF" : INK;
 }
+
+const SHEET = "#FAFBF7";
+const LINE_CONTRAST = 3;   // WCAG minimum for a graphic against its background
+
+// A club colour dark enough to read as a thin line on the page; pale kits are mixed towards ink.
+export function lineColour(hex) {
+  const from = rgb(hex);
+  const ink = rgb(INK);
+  const mix = (a, b, t) => Math.round(a + (b - a) * t).toString(16).padStart(2, "0");
+  for (let t = 0; t < 1; t += 0.05) {
+    const colour = `#${mix(from.r, ink.r, t)}${mix(from.g, ink.g, t)}${mix(from.b, ink.b, t)}`;
+    if ((luminance(SHEET) + 0.05) / (luminance(colour) + 0.05) >= LINE_CONTRAST) return colour;
+  }
+  return INK;
+}

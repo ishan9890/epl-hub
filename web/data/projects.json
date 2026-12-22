@@ -18,6 +18,12 @@
     "data": "data/season_projection.json"
   },
   {
+    "id": "ratings",
+    "title": "Ratings",
+    "module": "./projects/eloRatings.js",
+    "data": "data/elo_history.json"
+  },
+  {
     "id": "results",
     "title": "Results",
     "module": "./projects/results.js",

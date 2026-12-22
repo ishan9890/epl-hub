@@ -11,6 +11,10 @@ def expected_home(home_rating, away_rating):
 
 
 def compute_elo(matches):
+    """Every match in date order with both ratings before kickoff and after the result.
+
+    An unplayed match changes nothing, so its ratings after equal those before.
+    """
     matches = matches.copy()
     matches["Date"] = pd.to_datetime(matches["Date"])
     matches = matches.sort_values("Date", kind="stable")
@@ -22,9 +26,8 @@ def compute_elo(matches):
         home = ratings.get(row.HomeTeam, NEW_TEAM)
         away = ratings.get(row.AwayTeam, NEW_TEAM)
 
-        out.append((row.Date, row.HomeTeam, row.AwayTeam, home, away))
-
         if pd.isna(row.FTHG) or pd.isna(row.FTAG):
+            out.append((row.Date, row.HomeTeam, row.AwayTeam, home, away, home, away))
             continue
 
         if row.FTHG > row.FTAG:
@@ -37,5 +40,9 @@ def compute_elo(matches):
         change = K * (score - expected_home(home, away))
         ratings[row.HomeTeam] = home + change
         ratings[row.AwayTeam] = away - change
+        out.append((row.Date, row.HomeTeam, row.AwayTeam, home, away, home + change, away - change))
 
-    return pd.DataFrame(out, columns=["Date", "HomeTeam", "AwayTeam", "elo_home", "elo_away"])
+    return pd.DataFrame(
+        out,
+        columns=["Date", "HomeTeam", "AwayTeam", "elo_home", "elo_away", "elo_home_after", "elo_away_after"],
+    )

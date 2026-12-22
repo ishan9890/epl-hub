@@ -1,6 +1,7 @@
 import argparse
 
 from .download import download
+from .elo_history import build_elo_history
 from .league_table import build_table
 from .predict import predict_next_matchweek
 from .season import build_season_projection
@@ -18,6 +19,7 @@ if __name__ == "__main__":
     train()
     predict_next_matchweek()
     build_table()
+    build_elo_history()
     build_season_projection()
     build_tracker()
     print("\nweekly update finished.")

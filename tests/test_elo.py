@@ -66,3 +66,17 @@ def test_home_draw_between_equal_teams_costs_the_home_side_exactly_its_edge():
     expected_change = elo.K * (0.5 - elo.expected_home(elo.NEW_TEAM, elo.NEW_TEAM))
     assert out.loc[1, "elo_home"] == pytest.approx(elo.NEW_TEAM + expected_change)
     assert expected_change < 0
+
+
+def test_rating_after_a_match_is_the_rating_before_the_next():
+    matches = make_matches(
+        [
+            ("2026-08-01", "A", "B", 2, 0),
+            ("2026-08-08", "B", "A", 1, 1),
+            ("2026-08-15", "A", "B", None, None),
+        ]
+    )
+    out = elo.compute_elo(matches)
+    assert out.loc[0, "elo_home_after"] == out.loc[1, "elo_away"]
+    assert out.loc[1, "elo_home_after"] == out.loc[2, "elo_away"]
+    assert out.loc[2, "elo_home_after"] == out.loc[2, "elo_home"]
