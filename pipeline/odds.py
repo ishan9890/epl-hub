@@ -24,7 +24,9 @@ import pandas as pd
 
 from .config import RAW, SEASONS
 
-SOURCES = [("AvgH", "AvgD", "AvgA"), ("B365H", "B365D", "B365A")]
+# BbAv* is the name the same pre-match average had up to 2018/19 (used only by experiments
+# on older seasons: the production files do not contain it).
+SOURCES = [("AvgH", "AvgD", "AvgA"), ("BbAvH", "BbAvD", "BbAvA"), ("B365H", "B365D", "B365A")]
 FEATURES = ["mkt_home", "mkt_draw", "mkt_away"]
 KEYS = ["Date", "HomeTeam", "AwayTeam"]
 
@@ -91,3 +93,13 @@ def attach_fixture_odds(upcoming):
     played once per season, and the fixture lists (FPL, football-data) can disagree
     on the date of a late kick-off. Fixtures without published odds get NaN."""
     return attach_odds(upcoming, load_fixture_odds(), keys=["HomeTeam", "AwayTeam"])
+
+
+def mix_with_market(probs, market, weight):
+    """weight * market + (1 - weight) * model, row by row. Rows without odds keep the model's
+    probabilities."""
+    probs, market = np.asarray(probs, dtype=float), np.asarray(market, dtype=float)
+    has_odds = ~np.isnan(market).any(axis=1)
+    out = probs.copy()
+    out[has_odds] = weight * market[has_odds] + (1 - weight) * probs[has_odds]
+    return out
