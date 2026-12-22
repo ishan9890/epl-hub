@@ -81,6 +81,8 @@ All numbers come from `python -m pipeline.evaluate` and the experiment scripts: 
 
 ## Results tracker
 
+The site shows the bookmakers' percentages (average pre-match odds, margin removed) beside each prediction, and the Results tab scores the model and the bookmakers on the same matches. The percentages are saved with each round's predictions from the first update after this was added; for earlier rounds the tracker uses the pre-match odds in football-data's results file, never the closing odds.
+
 Each round's predictions are saved to `data/history/` **before kickoff** and frozen once the round's first match date arrives (the freeze is by date, not by clock time). After the matches, the **Results** tab scores them (correct or not, and log loss) against a baseline. Earlier rounds from before tracking began show real scores only, labelled "No predictions made", because predicting matches the model was trained on would be meaningless.
 
 The goal model and the 3-member blend are recorded the same way in `data/history_shadow/`, frozen by date. They are not scored on the site yet; `python -m pipeline.shadow_check` scores them on played matches and applies the promotion rule above.
