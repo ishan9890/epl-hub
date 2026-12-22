@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-22T04:08:53.145645+00:00",
-  "predictions_generated_at": "2026-12-22T04:08:51.186715+00:00",
+  "generated_at": "2026-12-22T05:29:09.771133+00:00",
+  "predictions_generated_at": "2026-12-22T05:29:08.029986+00:00",
   "model": {
     "name": "Dixon-Coles goal model",
     "rescaled_to_blend": true
@@ -12,23 +12,23 @@
       "away": "Leeds",
       "expected_goals": {
         "home": 1.6,
-        "away": 1.11
+        "away": 1.12
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.133
+          "p": 0.129
         },
         {
           "home": 2,
           "away": 1,
-          "p": 0.099
+          "p": 0.1
         },
         {
           "home": 1,
           "away": 0,
-          "p": 0.098
+          "p": 0.099
         }
       ]
     },
@@ -37,24 +37,24 @@
       "home": "Everton",
       "away": "Sunderland",
       "expected_goals": {
-        "home": 1.21,
-        "away": 0.94
+        "home": 1.24,
+        "away": 0.92
       },
       "top_scores": [
         {
           "home": 1,
           "away": 0,
-          "p": 0.141
+          "p": 0.148
         },
         {
           "home": 1,
           "away": 1,
-          "p": 0.117
+          "p": 0.113
         },
         {
           "home": 0,
           "away": 1,
-          "p": 0.115
+          "p": 0.111
         }
       ]
     },
@@ -63,24 +63,24 @@
       "home": "Fulham",
       "away": "Brighton",
       "expected_goals": {
-        "home": 0.97,
-        "away": 1.58
+        "home": 1.0,
+        "away": 1.53
       },
       "top_scores": [
         {
-          "home": 0,
-          "away": 1,
-          "p": 0.132
-        },
-        {
           "home": 1,
           "away": 1,
-          "p": 0.117
+          "p": 0.125
+        },
+        {
+          "home": 0,
+          "away": 1,
+          "p": 0.123
         },
         {
           "home": 1,
           "away": 2,
-          "p": 0.111
+          "p": 0.104
         }
       ]
     },
@@ -90,23 +90,23 @@
       "away": "Brentford",
       "expected_goals": {
         "home": 1.18,
-        "away": 2.08
+        "away": 2.06
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.11
+          "p": 0.113
         },
         {
           "home": 1,
           "away": 2,
-          "p": 0.086
+          "p": 0.084
         },
         {
           "home": 0,
           "away": 2,
-          "p": 0.079
+          "p": 0.078
         }
       ]
     },
@@ -115,24 +115,24 @@
       "home": "Tottenham",
       "away": "Bournemouth",
       "expected_goals": {
-        "home": 1.26,
-        "away": 1.53
+        "home": 1.31,
+        "away": 1.48
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.128
+          "p": 0.134
         },
         {
           "home": 1,
           "away": 2,
-          "p": 0.107
+          "p": 0.098
         },
         {
           "home": 0,
           "away": 1,
-          "p": 0.095
+          "p": 0.088
         }
       ]
     },
@@ -141,24 +141,24 @@
       "home": "Hull",
       "away": "Liverpool",
       "expected_goals": {
-        "home": 1.15,
-        "away": 1.28
+        "home": 1.09,
+        "away": 1.29
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.145
-        },
-        {
-          "home": 0,
-          "away": 1,
-          "p": 0.108
+          "p": 0.165
         },
         {
           "home": 0,
           "away": 0,
-          "p": 0.101
+          "p": 0.116
+        },
+        {
+          "home": 0,
+          "away": 1,
+          "p": 0.109
         }
       ]
     },
@@ -167,24 +167,24 @@
       "home": "Newcastle",
       "away": "Man City",
       "expected_goals": {
-        "home": 1.28,
-        "away": 1.78
+        "home": 1.29,
+        "away": 1.77
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.136
+          "p": 0.138
         },
         {
           "home": 1,
           "away": 2,
-          "p": 0.091
+          "p": 0.09
         },
         {
           "home": 2,
           "away": 2,
-          "p": 0.074
+          "p": 0.075
         }
       ]
     },
@@ -193,24 +193,24 @@
       "home": "Coventry",
       "away": "Chelsea",
       "expected_goals": {
-        "home": 1.27,
-        "away": 2.19
+        "home": 1.28,
+        "away": 2.17
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.104
+          "p": 0.105
         },
         {
           "home": 1,
           "away": 2,
-          "p": 0.092
+          "p": 0.091
         },
         {
           "home": 0,
           "away": 2,
-          "p": 0.073
+          "p": 0.072
         }
       ]
     },
@@ -219,19 +219,19 @@
       "home": "Man United",
       "away": "Nott'm Forest",
       "expected_goals": {
-        "home": 1.77,
-        "away": 1.15
+        "home": 1.78,
+        "away": 1.13
       },
       "top_scores": [
         {
           "home": 2,
           "away": 1,
-          "p": 0.118
+          "p": 0.119
         },
         {
           "home": 1,
           "away": 0,
-          "p": 0.104
+          "p": 0.106
         },
         {
           "home": 1,
@@ -252,17 +252,17 @@
         {
           "home": 0,
           "away": 2,
-          "p": 0.12
+          "p": 0.121
         },
         {
           "home": 0,
           "away": 1,
-          "p": 0.114
+          "p": 0.115
         },
         {
           "home": 1,
           "away": 2,
-          "p": 0.101
+          "p": 0.102
         }
       ]
     }

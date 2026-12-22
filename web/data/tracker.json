@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T04:08:52.339989+00:00",
+  "generated_at": "2026-12-22T05:29:09.187063+00:00",
   "message": "",
   "tracking_started": "2026-11-21",
   "summary": {
@@ -29,13 +29,20 @@
         "draw_predicted_mean": 0.253,
         "draw_actual_share": 0.34
       }
-    ]
+    ],
+    "market": {
+      "n": 60,
+      "model_accuracy": 0.483,
+      "market_accuracy": 0.467,
+      "model_log_loss": 1.017,
+      "market_log_loss": 1.064
+    }
   },
   "rounds": [
     {
       "snapshot": "pred_2026-12-26",
       "has_predictions": true,
-      "model_name": "Blend + Elo (logistic regression + cautious XGBoost)",
+      "model_name": "Blend + Elo + odds (logistic regression from 2010/11 + cautious XGBoost)",
       "first_date": "2026-12-26",
       "label": "26 to 27 Dec 2026",
       "matches": [
@@ -44,11 +51,12 @@
           "home": "Aston Villa",
           "away": "Leeds",
           "probs": {
-            "home": 0.479,
-            "draw": 0.279,
-            "away": 0.242
+            "home": 0.483,
+            "draw": 0.27,
+            "away": 0.247
           },
           "pick": "home",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -59,11 +67,12 @@
           "home": "Everton",
           "away": "Sunderland",
           "probs": {
-            "home": 0.433,
-            "draw": 0.26,
-            "away": 0.307
+            "home": 0.455,
+            "draw": 0.25,
+            "away": 0.295
           },
           "pick": "home",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -74,11 +83,12 @@
           "home": "Fulham",
           "away": "Brighton",
           "probs": {
-            "home": 0.213,
-            "draw": 0.245,
-            "away": 0.542
+            "home": 0.229,
+            "draw": 0.263,
+            "away": 0.508
           },
           "pick": "away",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -89,11 +99,12 @@
           "home": "Ipswich",
           "away": "Brentford",
           "probs": {
-            "home": 0.211,
-            "draw": 0.242,
-            "away": 0.547
+            "home": 0.214,
+            "draw": 0.247,
+            "away": 0.539
           },
           "pick": "away",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -104,11 +115,12 @@
           "home": "Tottenham",
           "away": "Bournemouth",
           "probs": {
-            "home": 0.28,
-            "draw": 0.27,
-            "away": 0.45
+            "home": 0.303,
+            "draw": 0.282,
+            "away": 0.415
           },
           "pick": "away",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -119,11 +131,12 @@
           "home": "Hull",
           "away": "Liverpool",
           "probs": {
-            "home": 0.303,
-            "draw": 0.304,
-            "away": 0.392
+            "home": 0.259,
+            "draw": 0.347,
+            "away": 0.393
           },
           "pick": "away",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -134,11 +147,12 @@
           "home": "Newcastle",
           "away": "Man City",
           "probs": {
-            "home": 0.242,
-            "draw": 0.297,
-            "away": 0.461
+            "home": 0.246,
+            "draw": 0.301,
+            "away": 0.453
           },
           "pick": "away",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -149,11 +163,12 @@
           "home": "Coventry",
           "away": "Chelsea",
           "probs": {
-            "home": 0.199,
-            "draw": 0.239,
-            "away": 0.562
+            "home": 0.205,
+            "draw": 0.24,
+            "away": 0.556
           },
           "pick": "away",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -164,11 +179,12 @@
           "home": "Man United",
           "away": "Nott'm Forest",
           "probs": {
-            "home": 0.556,
+            "home": 0.564,
             "draw": 0.207,
-            "away": 0.237
+            "away": 0.229
           },
           "pick": "home",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -179,11 +195,12 @@
           "home": "Crystal Palace",
           "away": "Arsenal",
           "probs": {
-            "home": 0.144,
-            "draw": 0.21,
-            "away": 0.645
+            "home": 0.145,
+            "draw": 0.207,
+            "away": 0.649
           },
           "pick": "away",
+          "market": null,
           "result": null,
           "score": null,
           "correct": null,
@@ -194,7 +211,8 @@
       "pending": 10,
       "correct": 0,
       "log_loss": null,
-      "baseline_log_loss": null
+      "baseline_log_loss": null,
+      "market_log_loss": null
     },
     {
       "snapshot": "pred_2026-12-19",
@@ -213,6 +231,11 @@
             "away": 0.246
           },
           "pick": "home",
+          "market": {
+            "home": 0.484,
+            "draw": 0.251,
+            "away": 0.265
+          },
           "result": "away",
           "score": "1-4",
           "correct": false,
@@ -228,6 +251,11 @@
             "away": 0.119
           },
           "pick": "home",
+          "market": {
+            "home": 0.683,
+            "draw": 0.189,
+            "away": 0.129
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -243,6 +271,11 @@
             "away": 0.244
           },
           "pick": "home",
+          "market": {
+            "home": 0.523,
+            "draw": 0.263,
+            "away": 0.215
+          },
           "result": "home",
           "score": "3-0",
           "correct": true,
@@ -258,6 +291,11 @@
             "away": 0.114
           },
           "pick": "home",
+          "market": {
+            "home": 0.757,
+            "draw": 0.145,
+            "away": 0.098
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -273,6 +311,11 @@
             "away": 0.184
           },
           "pick": "home",
+          "market": {
+            "home": 0.511,
+            "draw": 0.248,
+            "away": 0.241
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -288,6 +331,11 @@
             "away": 0.092
           },
           "pick": "home",
+          "market": {
+            "home": 0.722,
+            "draw": 0.17,
+            "away": 0.108
+          },
           "result": "home",
           "score": "4-0",
           "correct": true,
@@ -303,6 +351,11 @@
             "away": 0.27
           },
           "pick": "home",
+          "market": {
+            "home": 0.439,
+            "draw": 0.285,
+            "away": 0.276
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -318,6 +371,11 @@
             "away": 0.264
           },
           "pick": "home",
+          "market": {
+            "home": 0.41,
+            "draw": 0.286,
+            "away": 0.304
+          },
           "result": "draw",
           "score": "2-2",
           "correct": false,
@@ -333,6 +391,11 @@
             "away": 0.116
           },
           "pick": "home",
+          "market": {
+            "home": 0.69,
+            "draw": 0.178,
+            "away": 0.132
+          },
           "result": "home",
           "score": "3-2",
           "correct": true,
@@ -348,6 +411,11 @@
             "away": 0.382
           },
           "pick": "away",
+          "market": {
+            "home": 0.476,
+            "draw": 0.248,
+            "away": 0.276
+          },
           "result": "away",
           "score": "0-2",
           "correct": true,
@@ -358,7 +426,8 @@
       "pending": 0,
       "correct": 7,
       "log_loss": 0.859,
-      "baseline_log_loss": 1.013
+      "baseline_log_loss": 1.013,
+      "market_log_loss": 0.865
     },
     {
       "snapshot": "pred_2026-12-12",
@@ -377,6 +446,11 @@
             "away": 0.398
           },
           "pick": "away",
+          "market": {
+            "home": 0.312,
+            "draw": 0.27,
+            "away": 0.418
+          },
           "result": "away",
           "score": "0-2",
           "correct": true,
@@ -392,6 +466,11 @@
             "away": 0.538
           },
           "pick": "away",
+          "market": {
+            "home": 0.268,
+            "draw": 0.263,
+            "away": 0.469
+          },
           "result": "away",
           "score": "0-3",
           "correct": true,
@@ -407,6 +486,11 @@
             "away": 0.183
           },
           "pick": "home",
+          "market": {
+            "home": 0.511,
+            "draw": 0.252,
+            "away": 0.236
+          },
           "result": "draw",
           "score": "0-0",
           "correct": false,
@@ -422,6 +506,11 @@
             "away": 0.153
           },
           "pick": "home",
+          "market": {
+            "home": 0.591,
+            "draw": 0.212,
+            "away": 0.197
+          },
           "result": "draw",
           "score": "3-3",
           "correct": false,
@@ -437,6 +526,11 @@
             "away": 0.153
           },
           "pick": "home",
+          "market": {
+            "home": 0.594,
+            "draw": 0.233,
+            "away": 0.173
+          },
           "result": "home",
           "score": "4-1",
           "correct": true,
@@ -452,6 +546,11 @@
             "away": 0.17
           },
           "pick": "home",
+          "market": {
+            "home": 0.556,
+            "draw": 0.24,
+            "away": 0.204
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -467,6 +566,11 @@
             "away": 0.343
           },
           "pick": "home",
+          "market": {
+            "home": 0.255,
+            "draw": 0.302,
+            "away": 0.443
+          },
           "result": "draw",
           "score": "2-2",
           "correct": false,
@@ -482,6 +586,11 @@
             "away": 0.526
           },
           "pick": "away",
+          "market": {
+            "home": 0.258,
+            "draw": 0.263,
+            "away": 0.478
+          },
           "result": "away",
           "score": "0-6",
           "correct": true,
@@ -497,6 +606,11 @@
             "away": 0.444
           },
           "pick": "away",
+          "market": {
+            "home": 0.305,
+            "draw": 0.251,
+            "away": 0.445
+          },
           "result": "home",
           "score": "2-1",
           "correct": false,
@@ -512,6 +626,11 @@
             "away": 0.364
           },
           "pick": "away",
+          "market": {
+            "home": 0.208,
+            "draw": 0.254,
+            "away": 0.538
+          },
           "result": "home",
           "score": "2-0",
           "correct": false,
@@ -522,7 +641,8 @@
       "pending": 0,
       "correct": 5,
       "log_loss": 0.952,
-      "baseline_log_loss": 1.099
+      "baseline_log_loss": 1.099,
+      "market_log_loss": 1.036
     },
     {
       "snapshot": "pred_2026-12-05",
@@ -541,6 +661,11 @@
             "away": 0.409
           },
           "pick": "away",
+          "market": {
+            "home": 0.289,
+            "draw": 0.248,
+            "away": 0.463
+          },
           "result": "home",
           "score": "3-0",
           "correct": false,
@@ -556,6 +681,11 @@
             "away": 0.115
           },
           "pick": "home",
+          "market": {
+            "home": 0.564,
+            "draw": 0.23,
+            "away": 0.206
+          },
           "result": "draw",
           "score": "3-3",
           "correct": false,
@@ -571,6 +701,11 @@
             "away": 0.156
           },
           "pick": "home",
+          "market": {
+            "home": 0.68,
+            "draw": 0.191,
+            "away": 0.129
+          },
           "result": "away",
           "score": "0-2",
           "correct": false,
@@ -586,6 +721,11 @@
             "away": 0.135
           },
           "pick": "home",
+          "market": {
+            "home": 0.653,
+            "draw": 0.204,
+            "away": 0.143
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -601,6 +741,11 @@
             "away": 0.196
           },
           "pick": "home",
+          "market": {
+            "home": 0.62,
+            "draw": 0.208,
+            "away": 0.172
+          },
           "result": "home",
           "score": "3-1",
           "correct": true,
@@ -616,6 +761,11 @@
             "away": 0.4
           },
           "pick": "away",
+          "market": {
+            "home": 0.329,
+            "draw": 0.278,
+            "away": 0.393
+          },
           "result": "draw",
           "score": "0-0",
           "correct": false,
@@ -631,6 +781,11 @@
             "away": 0.447
           },
           "pick": "away",
+          "market": {
+            "home": 0.287,
+            "draw": 0.243,
+            "away": 0.47
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -646,6 +801,11 @@
             "away": 0.361
           },
           "pick": "away",
+          "market": {
+            "home": 0.406,
+            "draw": 0.283,
+            "away": 0.311
+          },
           "result": "draw",
           "score": "2-2",
           "correct": false,
@@ -661,6 +821,11 @@
             "away": 0.215
           },
           "pick": "home",
+          "market": {
+            "home": 0.533,
+            "draw": 0.251,
+            "away": 0.216
+          },
           "result": "away",
           "score": "0-1",
           "correct": false,
@@ -676,6 +841,11 @@
             "away": 0.514
           },
           "pick": "away",
+          "market": {
+            "home": 0.245,
+            "draw": 0.271,
+            "away": 0.484
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -686,7 +856,8 @@
       "pending": 0,
       "correct": 2,
       "log_loss": 1.217,
-      "baseline_log_loss": 1.191
+      "baseline_log_loss": 1.191,
+      "market_log_loss": 1.246
     },
     {
       "snapshot": "pred_2026-12-01",
@@ -705,6 +876,11 @@
             "away": 0.237
           },
           "pick": "home",
+          "market": {
+            "home": 0.394,
+            "draw": 0.272,
+            "away": 0.334
+          },
           "result": "home",
           "score": "2-0",
           "correct": true,
@@ -720,6 +896,11 @@
             "away": 0.187
           },
           "pick": "home",
+          "market": {
+            "home": 0.601,
+            "draw": 0.215,
+            "away": 0.184
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -735,6 +916,11 @@
             "away": 0.345
           },
           "pick": "home",
+          "market": {
+            "home": 0.246,
+            "draw": 0.269,
+            "away": 0.485
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -750,6 +936,11 @@
             "away": 0.128
           },
           "pick": "home",
+          "market": {
+            "home": 0.726,
+            "draw": 0.171,
+            "away": 0.102
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -765,6 +956,11 @@
             "away": 0.143
           },
           "pick": "home",
+          "market": {
+            "home": 0.576,
+            "draw": 0.227,
+            "away": 0.198
+          },
           "result": "home",
           "score": "2-0",
           "correct": true,
@@ -780,6 +976,11 @@
             "away": 0.177
           },
           "pick": "home",
+          "market": {
+            "home": 0.481,
+            "draw": 0.258,
+            "away": 0.261
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -795,6 +996,11 @@
             "away": 0.247
           },
           "pick": "home",
+          "market": {
+            "home": 0.438,
+            "draw": 0.264,
+            "away": 0.297
+          },
           "result": "draw",
           "score": "0-0",
           "correct": false,
@@ -810,6 +1016,11 @@
             "away": 0.44
           },
           "pick": "away",
+          "market": {
+            "home": 0.249,
+            "draw": 0.261,
+            "away": 0.49
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -825,6 +1036,11 @@
             "away": 0.267
           },
           "pick": "home",
+          "market": {
+            "home": 0.415,
+            "draw": 0.247,
+            "away": 0.338
+          },
           "result": "home",
           "score": "2-1",
           "correct": true,
@@ -840,6 +1056,11 @@
             "away": 0.298
           },
           "pick": "home",
+          "market": {
+            "home": 0.546,
+            "draw": 0.246,
+            "away": 0.208
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -850,7 +1071,8 @@
       "pending": 0,
       "correct": 6,
       "log_loss": 0.868,
-      "baseline_log_loss": 1.081
+      "baseline_log_loss": 1.081,
+      "market_log_loss": 0.931
     },
     {
       "snapshot": "pred_2026-11-27",
@@ -869,6 +1091,11 @@
             "away": 0.362
           },
           "pick": "home",
+          "market": {
+            "home": 0.391,
+            "draw": 0.282,
+            "away": 0.327
+          },
           "result": "home",
           "score": "3-2",
           "correct": true,
@@ -884,6 +1111,11 @@
             "away": 0.219
           },
           "pick": "home",
+          "market": {
+            "home": 0.642,
+            "draw": 0.211,
+            "away": 0.147
+          },
           "result": "home",
           "score": "3-0",
           "correct": true,
@@ -899,6 +1131,11 @@
             "away": 0.298
           },
           "pick": "home",
+          "market": {
+            "home": 0.45,
+            "draw": 0.254,
+            "away": 0.296
+          },
           "result": "away",
           "score": "0-4",
           "correct": false,
@@ -914,6 +1151,11 @@
             "away": 0.536
           },
           "pick": "away",
+          "market": {
+            "home": 0.27,
+            "draw": 0.25,
+            "away": 0.48
+          },
           "result": "draw",
           "score": "2-2",
           "correct": false,
@@ -929,6 +1171,11 @@
             "away": 0.501
           },
           "pick": "away",
+          "market": {
+            "home": 0.217,
+            "draw": 0.249,
+            "away": 0.534
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -944,6 +1191,11 @@
             "away": 0.204
           },
           "pick": "home",
+          "market": {
+            "home": 0.603,
+            "draw": 0.214,
+            "away": 0.183
+          },
           "result": "away",
           "score": "0-1",
           "correct": false,
@@ -959,6 +1211,11 @@
             "away": 0.389
           },
           "pick": "away",
+          "market": {
+            "home": 0.502,
+            "draw": 0.254,
+            "away": 0.244
+          },
           "result": "away",
           "score": "2-3",
           "correct": true,
@@ -974,6 +1231,11 @@
             "away": 0.389
           },
           "pick": "away",
+          "market": {
+            "home": 0.344,
+            "draw": 0.274,
+            "away": 0.382
+          },
           "result": "away",
           "score": "1-2",
           "correct": true,
@@ -989,6 +1251,11 @@
             "away": 0.38
           },
           "pick": "away",
+          "market": {
+            "home": 0.26,
+            "draw": 0.28,
+            "away": 0.461
+          },
           "result": "away",
           "score": "0-2",
           "correct": true,
@@ -1004,6 +1271,11 @@
             "away": 0.274
           },
           "pick": "home",
+          "market": {
+            "home": 0.477,
+            "draw": 0.258,
+            "away": 0.265
+          },
           "result": "draw",
           "score": "2-2",
           "correct": false,
@@ -1014,7 +1286,8 @@
       "pending": 0,
       "correct": 5,
       "log_loss": 1.136,
-      "baseline_log_loss": 1.152
+      "baseline_log_loss": 1.152,
+      "market_log_loss": 1.158
     },
     {
       "snapshot": "pred_2026-11-21",
@@ -1033,6 +1306,11 @@
             "away": 0.282
           },
           "pick": "home",
+          "market": {
+            "home": 0.686,
+            "draw": 0.183,
+            "away": 0.131
+          },
           "result": "draw",
           "score": "1-1",
           "correct": false,
@@ -1048,6 +1326,11 @@
             "away": 0.222
           },
           "pick": "home",
+          "market": {
+            "home": 0.534,
+            "draw": 0.249,
+            "away": 0.217
+          },
           "result": "draw",
           "score": "0-0",
           "correct": false,
@@ -1063,6 +1346,11 @@
             "away": 0.255
           },
           "pick": "home",
+          "market": {
+            "home": 0.486,
+            "draw": 0.265,
+            "away": 0.248
+          },
           "result": "home",
           "score": "2-0",
           "correct": true,
@@ -1078,6 +1366,11 @@
             "away": 0.241
           },
           "pick": "home",
+          "market": {
+            "home": 0.502,
+            "draw": 0.257,
+            "away": 0.241
+          },
           "result": "away",
           "score": "1-4",
           "correct": false,
@@ -1093,6 +1386,11 @@
             "away": 0.186
           },
           "pick": "home",
+          "market": {
+            "home": 0.388,
+            "draw": 0.268,
+            "away": 0.344
+          },
           "result": "home",
           "score": "3-2",
           "correct": true,
@@ -1108,6 +1406,11 @@
             "away": 0.165
           },
           "pick": "home",
+          "market": {
+            "home": 0.617,
+            "draw": 0.212,
+            "away": 0.171
+          },
           "result": "home",
           "score": "2-0",
           "correct": true,
@@ -1123,6 +1426,11 @@
             "away": 0.412
           },
           "pick": "away",
+          "market": {
+            "home": 0.172,
+            "draw": 0.228,
+            "away": 0.599
+          },
           "result": "draw",
           "score": "2-2",
           "correct": false,
@@ -1138,6 +1446,11 @@
             "away": 0.558
           },
           "pick": "away",
+          "market": {
+            "home": 0.151,
+            "draw": 0.213,
+            "away": 0.636
+          },
           "result": "home",
           "score": "2-0",
           "correct": false,
@@ -1153,6 +1466,11 @@
             "away": 0.275
           },
           "pick": "home",
+          "market": {
+            "home": 0.541,
+            "draw": 0.228,
+            "away": 0.231
+          },
           "result": "home",
           "score": "4-0",
           "correct": true,
@@ -1168,6 +1486,11 @@
             "away": 0.397
           },
           "pick": "away",
+          "market": {
+            "home": 0.444,
+            "draw": 0.268,
+            "away": 0.288
+          },
           "result": "home",
           "score": "4-0",
           "correct": false,
@@ -1178,7 +1501,8 @@
       "pending": 0,
       "correct": 4,
       "log_loss": 1.07,
-      "baseline_log_loss": 1.048
+      "baseline_log_loss": 1.048,
+      "market_log_loss": 1.146
     },
     {
       "snapshot": null,

@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-22T04:08:51.186715+00:00",
+  "generated_at": "2026-12-22T05:29:08.029986+00:00",
   "model": {
-    "model_name": "Blend + Elo (logistic regression + cautious XGBoost)",
+    "model_name": "Blend + Elo + odds (logistic regression from 2010/11 + cautious XGBoost)",
     "test_period": "14 Dec 2025 to 21 Dec 2026",
     "test_matches": 380,
-    "accuracy": 0.442,
-    "log_loss": 1.068,
+    "accuracy": 0.461,
+    "log_loss": 1.053,
     "baseline_accuracy": 0.4,
     "baseline_log_loss": 1.105
   },
@@ -16,110 +16,130 @@
       "home": "Aston Villa",
       "away": "Leeds",
       "probs": {
-        "home": 0.479,
-        "draw": 0.279,
-        "away": 0.242
+        "home": 0.483,
+        "draw": 0.27,
+        "away": 0.247
       },
-      "pick": "home"
+      "pick": "home",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-26",
       "home": "Everton",
       "away": "Sunderland",
       "probs": {
-        "home": 0.433,
-        "draw": 0.26,
-        "away": 0.307
+        "home": 0.455,
+        "draw": 0.25,
+        "away": 0.295
       },
-      "pick": "home"
+      "pick": "home",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-26",
       "home": "Fulham",
       "away": "Brighton",
       "probs": {
-        "home": 0.213,
-        "draw": 0.245,
-        "away": 0.542
+        "home": 0.229,
+        "draw": 0.263,
+        "away": 0.508
       },
-      "pick": "away"
+      "pick": "away",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-26",
       "home": "Ipswich",
       "away": "Brentford",
       "probs": {
-        "home": 0.211,
-        "draw": 0.242,
-        "away": 0.547
+        "home": 0.214,
+        "draw": 0.247,
+        "away": 0.539
       },
-      "pick": "away"
+      "pick": "away",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-26",
       "home": "Tottenham",
       "away": "Bournemouth",
       "probs": {
-        "home": 0.28,
-        "draw": 0.27,
-        "away": 0.45
+        "home": 0.303,
+        "draw": 0.282,
+        "away": 0.415
       },
-      "pick": "away"
+      "pick": "away",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-26",
       "home": "Hull",
       "away": "Liverpool",
       "probs": {
-        "home": 0.303,
-        "draw": 0.304,
-        "away": 0.392
+        "home": 0.259,
+        "draw": 0.347,
+        "away": 0.393
       },
-      "pick": "away"
+      "pick": "away",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-26",
       "home": "Newcastle",
       "away": "Man City",
       "probs": {
-        "home": 0.242,
-        "draw": 0.297,
-        "away": 0.461
+        "home": 0.246,
+        "draw": 0.301,
+        "away": 0.453
       },
-      "pick": "away"
+      "pick": "away",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-27",
       "home": "Coventry",
       "away": "Chelsea",
       "probs": {
-        "home": 0.199,
-        "draw": 0.239,
-        "away": 0.562
+        "home": 0.205,
+        "draw": 0.24,
+        "away": 0.556
       },
-      "pick": "away"
+      "pick": "away",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-27",
       "home": "Man United",
       "away": "Nott'm Forest",
       "probs": {
-        "home": 0.556,
+        "home": 0.564,
         "draw": 0.207,
-        "away": 0.237
+        "away": 0.229
       },
-      "pick": "home"
+      "pick": "home",
+      "uses_odds": false,
+      "market": null
     },
     {
       "date": "2026-12-27",
       "home": "Crystal Palace",
       "away": "Arsenal",
       "probs": {
-        "home": 0.144,
-        "draw": 0.21,
-        "away": 0.645
+        "home": 0.145,
+        "draw": 0.207,
+        "away": 0.649
       },
-      "pick": "away"
+      "pick": "away",
+      "uses_odds": false,
+      "market": null
     }
   ]
 }
