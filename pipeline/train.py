@@ -7,6 +7,7 @@ from sklearn.metrics import accuracy_score, log_loss
 from .config import MODELS
 from .features import build_features, core_features, load_played
 from .models import MODEL_NAME, blend_proba, fit_blend
+from .odds import is_odds_feature
 
 TEST_SIZE = 380  # newest matches held back for a quick honest check
 
@@ -51,11 +52,14 @@ def train():
 
     # final model: learn from ALL finished matches, then save it
     final = fit_blend(labeled[features], labeled["target"])
+    bundle = {"members": final, "features": features, "name": MODEL_NAME}
+    # Odds for a fixture appear only once football-data publishes them, so a copy of the
+    # blend without odds is saved too; predict.py uses it for fixtures with no odds yet.
+    no_odds = [f for f in features if not is_odds_feature(f)]
+    if no_odds != features:
+        bundle["fallback"] = {"members": fit_blend(labeled[no_odds], labeled["target"]), "features": no_odds}
     MODELS.mkdir(exist_ok=True)
-    joblib.dump(
-        {"members": final, "features": features, "name": MODEL_NAME},
-        MODELS / "match_model.joblib",
-    )
+    joblib.dump(bundle, MODELS / "match_model.joblib")
 
     metrics = {
         "model_name": MODEL_NAME,

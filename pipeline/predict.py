@@ -2,11 +2,13 @@ import json
 from datetime import datetime, timezone
 
 import joblib
+import numpy as np
 import pandas as pd
 
 from .config import HISTORY, MODELS, WEB_DATA
 from .features import build_features, check_team_names, is_xg_feature, load_played, load_upcoming
 from .models import blend_proba
+from .odds import is_odds_feature
 
 LABELS = ["home", "draw", "away"]
 
@@ -41,6 +43,7 @@ def archive_snapshot(out):
 def predict_next_matchweek():
     bundle = joblib.load(MODELS / "match_model.joblib")
     members, features = bundle["members"], bundle["features"]
+    odds_features = [f for f in features if is_odds_feature(f)]
     metrics = json.loads((MODELS / "metrics.json").read_text(encoding="utf-8"))
 
     played = load_played()
@@ -66,15 +69,34 @@ def predict_next_matchweek():
     print(upcoming)
 
     # build the same features the saved model was trained on
-    data, _ = build_features(played, upcoming, use_xg=any(is_xg_feature(f) for f in features))
+    data, _ = build_features(
+        played,
+        upcoming,
+        use_xg=any(is_xg_feature(f) for f in features),
+        use_odds=bool(odds_features),
+    )
     rows = data[data["FTR"].isna()]
-    missing = int(rows[features].isna().any(axis=1).sum())
+    core = [f for f in features if not is_odds_feature(f)]
+    missing = int(rows[core].isna().any(axis=1).sum())
     if missing:
         print(f"WARNING: {missing} fixture(s) have missing features (too little history).")
 
-    probs = blend_proba(members, rows[features])
+    # Fixtures whose odds are not published yet use the saved blend without odds.
+    has_odds = rows[odds_features].notna().all(axis=1).to_numpy() if odds_features else np.zeros(len(rows), bool)
+    probs = np.zeros((len(rows), 3))
+    if has_odds.any():
+        probs[has_odds] = blend_proba(members, rows.loc[has_odds, features])
+    if (~has_odds).any():
+        fallback = bundle.get("fallback", {"members": members, "features": features})
+        probs[~has_odds] = blend_proba(fallback["members"], rows.loc[~has_odds, fallback["features"]])
+        if odds_features:
+            print(
+                f"WARNING: {int((~has_odds).sum())} fixture(s) have no bookmaker odds yet; used the blend without odds."
+            )
+    if odds_features:
+        print(f"odds: {int(has_odds.sum())} of {len(rows)} fixtures predicted with bookmaker odds")
 
-    for (_, r), p in zip(rows.iterrows(), probs, strict=True):
+    for (_, r), p, used_odds in zip(rows.iterrows(), probs, has_odds, strict=True):
         out["matches"].append(
             {
                 "date": r["Date"].strftime("%Y-%m-%d"),
@@ -82,6 +104,7 @@ def predict_next_matchweek():
                 "away": r["AwayTeam"],
                 "probs": {k: round(float(v), 3) for k, v in zip(LABELS, p, strict=True)},
                 "pick": LABELS[int(p.argmax())],
+                "uses_odds": bool(used_odds),
             }
         )
 

@@ -39,11 +39,12 @@ FITTERS = {
 }
 
 
-def load_labeled(use_xg=None):
+def load_labeled(use_xg=None, use_odds=None):
     """Finished matches with features. Rows are chosen on the core features only, so the
-    same matches are used with or without xG (use_xg=None follows config.USE_XG)."""
+    same matches are used with or without xG or odds (None follows config)."""
     played = load_played()
-    data, features = build_features(played) if use_xg is None else build_features(played, use_xg=use_xg)
+    options = {k: v for k, v in {"use_xg": use_xg, "use_odds": use_odds}.items() if v is not None}
+    data, features = build_features(played, **options)
     labeled = data.dropna(subset=["target"] + core_features(features)).copy()
     labeled["target"] = labeled["target"].astype(int)
     labeled = labeled.sort_values("Date").reset_index(drop=True)

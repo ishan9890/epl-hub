@@ -15,3 +15,6 @@ WINDOW = 5  # rolling form window (matches)
 # Seasons with expected-goals data (FPL publishes xG from Dec 2022, see xg.py)
 XG_SEASONS = ["2223", "2324", "2425", "2526", "2627"]
 USE_XG = False  # add rolling xG features to the production model
+
+# Pre-match bookmaker odds as features (see odds.py; adopted after odds_check.py, Dec 2026)
+USE_ODDS = True
