@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-12-22T04:08:51.186715+00:00",
+  "model": {
+    "model_name": "Blend + Elo (logistic regression + cautious XGBoost)",
+    "test_period": "14 Dec 2025 to 21 Dec 2026",
+    "test_matches": 380,
+    "accuracy": 0.442,
+    "log_loss": 1.068,
+    "baseline_accuracy": 0.4,
+    "baseline_log_loss": 1.105
+  },
+  "message": "",
+  "matches": [
+    {
+      "date": "2026-12-26",
+      "home": "Aston Villa",
+      "away": "Leeds",
+      "probs": {
+        "home": 0.479,
+        "draw": 0.279,
+        "away": 0.242
+      },
+      "pick": "home"
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Everton",
+      "away": "Sunderland",
+      "probs": {
+        "home": 0.433,
+        "draw": 0.26,
+        "away": 0.307
+      },
+      "pick": "home"
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Fulham",
+      "away": "Brighton",
+      "probs": {
+        "home": 0.213,
+        "draw": 0.245,
+        "away": 0.542
+      },
+      "pick": "away"
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Ipswich",
+      "away": "Brentford",
+      "probs": {
+        "home": 0.211,
+        "draw": 0.242,
+        "away": 0.547
+      },
+      "pick": "away"
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Tottenham",
+      "away": "Bournemouth",
+      "probs": {
+        "home": 0.28,
+        "draw": 0.27,
+        "away": 0.45
+      },
+      "pick": "away"
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Hull",
+      "away": "Liverpool",
+      "probs": {
+        "home": 0.303,
+        "draw": 0.304,
+        "away": 0.392
+      },
+      "pick": "away"
+    },
+    {
+      "date": "2026-12-26",
+      "home": "Newcastle",
+      "away": "Man City",
+      "probs": {
+        "home": 0.242,
+        "draw": 0.297,
+        "away": 0.461
+      },
+      "pick": "away"
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Coventry",
+      "away": "Chelsea",
+      "probs": {
+        "home": 0.199,
+        "draw": 0.239,
+        "away": 0.562
+      },
+      "pick": "away"
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Man United",
+      "away": "Nott'm Forest",
+      "probs": {
+        "home": 0.556,
+        "draw": 0.207,
+        "away": 0.237
+      },
+      "pick": "home"
+    },
+    {
+      "date": "2026-12-27",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "probs": {
+        "home": 0.144,
+        "draw": 0.21,
+        "away": 0.645
+      },
+      "pick": "away"
+    }
+  ]
+}

@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-18T07:34:03.858208+00:00",
+  "generated_at": "2026-12-22T04:08:52.339989+00:00",
   "message": "",
   "tracking_started": "2026-11-21",
   "summary": {
-    "rounds": 6,
-    "matches_played": 50,
+    "rounds": 7,
+    "matches_played": 60,
     "matches_pending": 10,
-    "accuracy": 0.44,
-    "accuracy_se": 0.07,
-    "log_loss": 1.049,
-    "baseline_accuracy": 0.42,
-    "baseline_log_loss": 1.114,
-    "draw_n": 50,
-    "draw_predicted_mean": 0.257,
-    "draw_actual_share": 0.36,
+    "accuracy": 0.483,
+    "accuracy_se": 0.065,
+    "log_loss": 1.017,
+    "baseline_accuracy": 0.45,
+    "baseline_log_loss": 1.097,
+    "draw_n": 60,
+    "draw_predicted_mean": 0.253,
+    "draw_actual_share": 0.333,
     "draws_by_model": [
       {
         "model_name": "Blend (logistic regression + cautious XGBoost)",
@@ -24,14 +24,178 @@
       },
       {
         "model_name": "Blend + Elo (logistic regression + cautious XGBoost)",
-        "n": 40,
-        "draws": 15,
-        "draw_predicted_mean": 0.257,
-        "draw_actual_share": 0.375
+        "n": 50,
+        "draws": 17,
+        "draw_predicted_mean": 0.253,
+        "draw_actual_share": 0.34
       }
     ]
   },
   "rounds": [
+    {
+      "snapshot": "pred_2026-12-26",
+      "has_predictions": true,
+      "model_name": "Blend + Elo (logistic regression + cautious XGBoost)",
+      "first_date": "2026-12-26",
+      "label": "26 to 27 Dec 2026",
+      "matches": [
+        {
+          "date": "2026-12-26",
+          "home": "Aston Villa",
+          "away": "Leeds",
+          "probs": {
+            "home": 0.479,
+            "draw": 0.279,
+            "away": 0.242
+          },
+          "pick": "home",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-26",
+          "home": "Everton",
+          "away": "Sunderland",
+          "probs": {
+            "home": 0.433,
+            "draw": 0.26,
+            "away": 0.307
+          },
+          "pick": "home",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-26",
+          "home": "Fulham",
+          "away": "Brighton",
+          "probs": {
+            "home": 0.213,
+            "draw": 0.245,
+            "away": 0.542
+          },
+          "pick": "away",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-26",
+          "home": "Ipswich",
+          "away": "Brentford",
+          "probs": {
+            "home": 0.211,
+            "draw": 0.242,
+            "away": 0.547
+          },
+          "pick": "away",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-26",
+          "home": "Tottenham",
+          "away": "Bournemouth",
+          "probs": {
+            "home": 0.28,
+            "draw": 0.27,
+            "away": 0.45
+          },
+          "pick": "away",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-26",
+          "home": "Hull",
+          "away": "Liverpool",
+          "probs": {
+            "home": 0.303,
+            "draw": 0.304,
+            "away": 0.392
+          },
+          "pick": "away",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-26",
+          "home": "Newcastle",
+          "away": "Man City",
+          "probs": {
+            "home": 0.242,
+            "draw": 0.297,
+            "away": 0.461
+          },
+          "pick": "away",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-27",
+          "home": "Coventry",
+          "away": "Chelsea",
+          "probs": {
+            "home": 0.199,
+            "draw": 0.239,
+            "away": 0.562
+          },
+          "pick": "away",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-27",
+          "home": "Man United",
+          "away": "Nott'm Forest",
+          "probs": {
+            "home": 0.556,
+            "draw": 0.207,
+            "away": 0.237
+          },
+          "pick": "home",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-27",
+          "home": "Crystal Palace",
+          "away": "Arsenal",
+          "probs": {
+            "home": 0.144,
+            "draw": 0.21,
+            "away": 0.645
+          },
+          "pick": "away",
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        }
+      ],
+      "played": 0,
+      "pending": 10,
+      "correct": 0,
+      "log_loss": null,
+      "baseline_log_loss": null
+    },
     {
       "snapshot": "pred_2026-12-19",
       "has_predictions": true,
@@ -49,10 +213,10 @@
             "away": 0.246
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "away",
+          "score": "1-4",
+          "correct": false,
+          "log_loss": 1.402
         },
         {
           "date": "2026-12-19",
@@ -64,10 +228,10 @@
             "away": 0.119
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "draw",
+          "score": "1-1",
+          "correct": false,
+          "log_loss": 1.784
         },
         {
           "date": "2026-12-19",
@@ -79,10 +243,10 @@
             "away": 0.244
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "home",
+          "score": "3-0",
+          "correct": true,
+          "log_loss": 0.722
         },
         {
           "date": "2026-12-19",
@@ -94,10 +258,10 @@
             "away": 0.114
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "home",
+          "score": "2-1",
+          "correct": true,
+          "log_loss": 0.335
         },
         {
           "date": "2026-12-19",
@@ -109,10 +273,10 @@
             "away": 0.184
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "home",
+          "score": "2-1",
+          "correct": true,
+          "log_loss": 0.592
         },
         {
           "date": "2026-12-20",
@@ -124,10 +288,10 @@
             "away": 0.092
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "home",
+          "score": "4-0",
+          "correct": true,
+          "log_loss": 0.282
         },
         {
           "date": "2026-12-20",
@@ -139,10 +303,10 @@
             "away": 0.27
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "home",
+          "score": "2-1",
+          "correct": true,
+          "log_loss": 0.799
         },
         {
           "date": "2026-12-20",
@@ -154,10 +318,10 @@
             "away": 0.264
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "draw",
+          "score": "2-2",
+          "correct": false,
+          "log_loss": 1.302
         },
         {
           "date": "2026-12-20",
@@ -169,10 +333,10 @@
             "away": 0.116
           },
           "pick": "home",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "home",
+          "score": "3-2",
+          "correct": true,
+          "log_loss": 0.405
         },
         {
           "date": "2026-12-21",
@@ -184,17 +348,17 @@
             "away": 0.382
           },
           "pick": "away",
-          "result": null,
-          "score": null,
-          "correct": null,
-          "log_loss": null
+          "result": "away",
+          "score": "0-2",
+          "correct": true,
+          "log_loss": 0.962
         }
       ],
-      "played": 0,
-      "pending": 10,
-      "correct": 0,
-      "log_loss": null,
-      "baseline_log_loss": null
+      "played": 10,
+      "pending": 0,
+      "correct": 7,
+      "log_loss": 0.859,
+      "baseline_log_loss": 1.013
     },
     {
       "snapshot": "pred_2026-12-12",
@@ -1031,6 +1195,20 @@
         },
         {
           "date": "2026-11-07",
+          "home": "Nott'm Forest",
+          "away": "Man City",
+          "score": "3-1",
+          "result": "home"
+        },
+        {
+          "date": "2026-11-07",
+          "home": "Fulham",
+          "away": "Newcastle",
+          "score": "1-1",
+          "result": "draw"
+        },
+        {
+          "date": "2026-11-07",
           "home": "Leeds",
           "away": "Tottenham",
           "score": "1-0",
@@ -1044,39 +1222,11 @@
           "result": "home"
         },
         {
-          "date": "2026-11-07",
-          "home": "Fulham",
-          "away": "Newcastle",
-          "score": "1-1",
-          "result": "draw"
-        },
-        {
-          "date": "2026-11-07",
-          "home": "Nott'm Forest",
-          "away": "Man City",
-          "score": "3-1",
+          "date": "2026-11-08",
+          "home": "Brighton",
+          "away": "Brentford",
+          "score": "2-0",
           "result": "home"
-        },
-        {
-          "date": "2026-11-08",
-          "home": "Man United",
-          "away": "Aston Villa",
-          "score": "4-4",
-          "result": "draw"
-        },
-        {
-          "date": "2026-11-08",
-          "home": "Sunderland",
-          "away": "Chelsea",
-          "score": "1-0",
-          "result": "home"
-        },
-        {
-          "date": "2026-11-08",
-          "home": "Ipswich",
-          "away": "Bournemouth",
-          "score": "1-2",
-          "result": "away"
         },
         {
           "date": "2026-11-08",
@@ -1087,10 +1237,24 @@
         },
         {
           "date": "2026-11-08",
-          "home": "Brighton",
-          "away": "Brentford",
-          "score": "2-0",
+          "home": "Ipswich",
+          "away": "Bournemouth",
+          "score": "1-2",
+          "result": "away"
+        },
+        {
+          "date": "2026-11-08",
+          "home": "Sunderland",
+          "away": "Chelsea",
+          "score": "1-0",
           "result": "home"
+        },
+        {
+          "date": "2026-11-08",
+          "home": "Man United",
+          "away": "Aston Villa",
+          "score": "4-4",
+          "result": "draw"
         }
       ]
     },
@@ -1102,6 +1266,20 @@
       "matches": [
         {
           "date": "2026-10-31",
+          "home": "Man City",
+          "away": "Brighton",
+          "score": "0-1",
+          "result": "away"
+        },
+        {
+          "date": "2026-10-31",
+          "home": "Aston Villa",
+          "away": "Fulham",
+          "score": "1-1",
+          "result": "draw"
+        },
+        {
+          "date": "2026-10-31",
           "home": "Tottenham",
           "away": "Crystal Palace",
           "score": "2-0",
@@ -1109,9 +1287,9 @@
         },
         {
           "date": "2026-10-31",
-          "home": "Chelsea",
-          "away": "Man United",
-          "score": "2-0",
+          "home": "Coventry",
+          "away": "Sunderland",
+          "score": "3-1",
           "result": "home"
         },
         {
@@ -1130,13 +1308,6 @@
         },
         {
           "date": "2026-10-31",
-          "home": "Coventry",
-          "away": "Sunderland",
-          "score": "3-1",
-          "result": "home"
-        },
-        {
-          "date": "2026-10-31",
           "home": "Hull",
           "away": "Ipswich",
           "score": "2-2",
@@ -1144,17 +1315,10 @@
         },
         {
           "date": "2026-10-31",
-          "home": "Man City",
-          "away": "Brighton",
-          "score": "0-1",
-          "result": "away"
-        },
-        {
-          "date": "2026-10-31",
-          "home": "Aston Villa",
-          "away": "Fulham",
-          "score": "1-1",
-          "result": "draw"
+          "home": "Chelsea",
+          "away": "Man United",
+          "score": "2-0",
+          "result": "home"
         },
         {
           "date": "2026-11-01",
@@ -1187,6 +1351,20 @@
         },
         {
           "date": "2026-10-24",
+          "home": "Chelsea",
+          "away": "Tottenham",
+          "score": "0-2",
+          "result": "away"
+        },
+        {
+          "date": "2026-10-24",
+          "home": "Coventry",
+          "away": "Fulham",
+          "score": "0-1",
+          "result": "away"
+        },
+        {
+          "date": "2026-10-24",
           "home": "Aston Villa",
           "away": "Man City",
           "score": "2-1",
@@ -1200,41 +1378,6 @@
           "result": "home"
         },
         {
-          "date": "2026-10-24",
-          "home": "Coventry",
-          "away": "Fulham",
-          "score": "0-1",
-          "result": "away"
-        },
-        {
-          "date": "2026-10-24",
-          "home": "Chelsea",
-          "away": "Tottenham",
-          "score": "0-2",
-          "result": "away"
-        },
-        {
-          "date": "2026-10-25",
-          "home": "Man United",
-          "away": "Bournemouth",
-          "score": "0-3",
-          "result": "away"
-        },
-        {
-          "date": "2026-10-25",
-          "home": "Liverpool",
-          "away": "Brighton",
-          "score": "2-0",
-          "result": "home"
-        },
-        {
-          "date": "2026-10-25",
-          "home": "Sunderland",
-          "away": "Leeds",
-          "score": "0-0",
-          "result": "draw"
-        },
-        {
           "date": "2026-10-25",
           "home": "Crystal Palace",
           "away": "Newcastle",
@@ -1246,6 +1389,27 @@
           "home": "Hull",
           "away": "Brentford",
           "score": "1-1",
+          "result": "draw"
+        },
+        {
+          "date": "2026-10-25",
+          "home": "Liverpool",
+          "away": "Brighton",
+          "score": "2-0",
+          "result": "home"
+        },
+        {
+          "date": "2026-10-25",
+          "home": "Man United",
+          "away": "Bournemouth",
+          "score": "0-3",
+          "result": "away"
+        },
+        {
+          "date": "2026-10-25",
+          "home": "Sunderland",
+          "away": "Leeds",
+          "score": "0-0",
           "result": "draw"
         }
       ]
@@ -1265,20 +1429,6 @@
         },
         {
           "date": "2026-10-17",
-          "home": "Everton",
-          "away": "Chelsea",
-          "score": "0-2",
-          "result": "away"
-        },
-        {
-          "date": "2026-10-17",
-          "home": "Brentford",
-          "away": "Liverpool",
-          "score": "1-2",
-          "result": "away"
-        },
-        {
-          "date": "2026-10-17",
           "home": "Fulham",
           "away": "Hull",
           "score": "1-0",
@@ -1292,17 +1442,17 @@
           "result": "home"
         },
         {
-          "date": "2026-10-18",
-          "home": "Leeds",
-          "away": "Man United",
-          "score": "1-1",
-          "result": "draw"
+          "date": "2026-10-17",
+          "home": "Everton",
+          "away": "Chelsea",
+          "score": "0-2",
+          "result": "away"
         },
         {
-          "date": "2026-10-18",
-          "home": "Nott'm Forest",
-          "away": "Arsenal",
-          "score": "0-1",
+          "date": "2026-10-17",
+          "home": "Brentford",
+          "away": "Liverpool",
+          "score": "1-2",
           "result": "away"
         },
         {
@@ -1318,6 +1468,20 @@
           "away": "Crystal Palace",
           "score": "5-0",
           "result": "home"
+        },
+        {
+          "date": "2026-10-18",
+          "home": "Leeds",
+          "away": "Man United",
+          "score": "1-1",
+          "result": "draw"
+        },
+        {
+          "date": "2026-10-18",
+          "home": "Nott'm Forest",
+          "away": "Arsenal",
+          "score": "0-1",
+          "result": "away"
         },
         {
           "date": "2026-10-19",
@@ -1357,10 +1521,10 @@
         },
         {
           "date": "2026-10-10",
-          "home": "Aston Villa",
-          "away": "Brentford",
-          "score": "2-2",
-          "result": "draw"
+          "home": "Chelsea",
+          "away": "Bournemouth",
+          "score": "5-1",
+          "result": "home"
         },
         {
           "date": "2026-10-10",
@@ -1371,10 +1535,10 @@
         },
         {
           "date": "2026-10-10",
-          "home": "Chelsea",
-          "away": "Bournemouth",
-          "score": "5-1",
-          "result": "home"
+          "home": "Aston Villa",
+          "away": "Brentford",
+          "score": "2-2",
+          "result": "draw"
         },
         {
           "date": "2026-10-11",
@@ -1421,10 +1585,24 @@
         },
         {
           "date": "2026-09-19",
+          "home": "Newcastle",
+          "away": "Hull",
+          "score": "2-1",
+          "result": "home"
+        },
+        {
+          "date": "2026-09-19",
           "home": "Everton",
           "away": "Ipswich",
           "score": "1-0",
           "result": "home"
+        },
+        {
+          "date": "2026-09-19",
+          "home": "Nott'm Forest",
+          "away": "Coventry",
+          "score": "0-1",
+          "result": "away"
         },
         {
           "date": "2026-09-19",
@@ -1441,18 +1619,18 @@
           "result": "home"
         },
         {
-          "date": "2026-09-19",
-          "home": "Newcastle",
-          "away": "Hull",
-          "score": "2-1",
-          "result": "home"
-        },
-        {
-          "date": "2026-09-19",
-          "home": "Nott'm Forest",
-          "away": "Coventry",
+          "date": "2026-09-20",
+          "home": "Bournemouth",
+          "away": "Liverpool",
           "score": "0-1",
           "result": "away"
+        },
+        {
+          "date": "2026-09-20",
+          "home": "Leeds",
+          "away": "Crystal Palace",
+          "score": "0-0",
+          "result": "draw"
         },
         {
           "date": "2026-09-20",
@@ -1467,20 +1645,6 @@
           "away": "Man United",
           "score": "1-1",
           "result": "draw"
-        },
-        {
-          "date": "2026-09-20",
-          "home": "Bournemouth",
-          "away": "Liverpool",
-          "score": "0-1",
-          "result": "away"
-        },
-        {
-          "date": "2026-09-20",
-          "home": "Leeds",
-          "away": "Crystal Palace",
-          "score": "0-0",
-          "result": "draw"
         }
       ]
     },
@@ -1490,6 +1654,41 @@
       "first_date": "2026-09-12",
       "label": "12 to 14 Sep 2026",
       "matches": [
+        {
+          "date": "2026-09-12",
+          "home": "Crystal Palace",
+          "away": "Ipswich",
+          "score": "2-3",
+          "result": "away"
+        },
+        {
+          "date": "2026-09-12",
+          "home": "Aston Villa",
+          "away": "Nott'm Forest",
+          "score": "1-2",
+          "result": "away"
+        },
+        {
+          "date": "2026-09-12",
+          "home": "Bournemouth",
+          "away": "Brentford",
+          "score": "2-2",
+          "result": "draw"
+        },
+        {
+          "date": "2026-09-12",
+          "home": "Chelsea",
+          "away": "Hull",
+          "score": "2-2",
+          "result": "draw"
+        },
+        {
+          "date": "2026-09-12",
+          "home": "Liverpool",
+          "away": "Fulham",
+          "score": "0-0",
+          "result": "draw"
+        },
         {
           "date": "2026-09-12",
           "home": "Tottenham",
@@ -1502,41 +1701,6 @@
           "home": "Sunderland",
           "away": "Arsenal",
           "score": "0-2",
-          "result": "away"
-        },
-        {
-          "date": "2026-09-12",
-          "home": "Liverpool",
-          "away": "Fulham",
-          "score": "0-0",
-          "result": "draw"
-        },
-        {
-          "date": "2026-09-12",
-          "home": "Chelsea",
-          "away": "Hull",
-          "score": "2-2",
-          "result": "draw"
-        },
-        {
-          "date": "2026-09-12",
-          "home": "Bournemouth",
-          "away": "Brentford",
-          "score": "2-2",
-          "result": "draw"
-        },
-        {
-          "date": "2026-09-12",
-          "home": "Aston Villa",
-          "away": "Nott'm Forest",
-          "score": "1-2",
-          "result": "away"
-        },
-        {
-          "date": "2026-09-12",
-          "home": "Crystal Palace",
-          "away": "Ipswich",
-          "score": "2-3",
           "result": "away"
         },
         {
@@ -1577,13 +1741,6 @@
         },
         {
           "date": "2026-09-05",
-          "home": "Brentford",
-          "away": "Sunderland",
-          "score": "1-1",
-          "result": "draw"
-        },
-        {
-          "date": "2026-09-05",
           "home": "Hull",
           "away": "Aston Villa",
           "score": "0-0",
@@ -1598,10 +1755,24 @@
         },
         {
           "date": "2026-09-05",
+          "home": "Fulham",
+          "away": "Crystal Palace",
+          "score": "2-3",
+          "result": "away"
+        },
+        {
+          "date": "2026-09-05",
           "home": "Man City",
           "away": "Coventry",
           "score": "1-0",
           "result": "home"
+        },
+        {
+          "date": "2026-09-05",
+          "home": "Brentford",
+          "away": "Sunderland",
+          "score": "1-1",
+          "result": "draw"
         },
         {
           "date": "2026-09-05",
@@ -1616,13 +1787,6 @@
           "away": "Leeds",
           "score": "1-1",
           "result": "draw"
-        },
-        {
-          "date": "2026-09-05",
-          "home": "Fulham",
-          "away": "Crystal Palace",
-          "score": "2-3",
-          "result": "away"
         },
         {
           "date": "2026-09-06",
@@ -1655,20 +1819,6 @@
         },
         {
           "date": "2026-08-29",
-          "home": "Tottenham",
-          "away": "Newcastle",
-          "score": "0-2",
-          "result": "away"
-        },
-        {
-          "date": "2026-08-29",
-          "home": "Coventry",
-          "away": "Hull",
-          "score": "0-1",
-          "result": "away"
-        },
-        {
-          "date": "2026-08-29",
           "home": "Liverpool",
           "away": "Nott'm Forest",
           "score": "2-2",
@@ -1680,6 +1830,20 @@
           "away": "Everton",
           "score": "1-1",
           "result": "draw"
+        },
+        {
+          "date": "2026-08-29",
+          "home": "Coventry",
+          "away": "Hull",
+          "score": "0-1",
+          "result": "away"
+        },
+        {
+          "date": "2026-08-29",
+          "home": "Tottenham",
+          "away": "Newcastle",
+          "score": "0-2",
+          "result": "away"
         },
         {
           "date": "2026-08-30",
@@ -1733,13 +1897,6 @@
         },
         {
           "date": "2026-08-22",
-          "home": "Brentford",
-          "away": "Tottenham",
-          "score": "3-0",
-          "result": "home"
-        },
-        {
-          "date": "2026-08-22",
           "home": "Nott'm Forest",
           "away": "Leeds",
           "score": "0-1",
@@ -1754,9 +1911,9 @@
         },
         {
           "date": "2026-08-22",
-          "home": "Everton",
-          "away": "Crystal Palace",
-          "score": "2-0",
+          "home": "Brentford",
+          "away": "Tottenham",
+          "score": "3-0",
           "result": "home"
         },
         {
@@ -1765,6 +1922,20 @@
           "away": "Man United",
           "score": "2-0",
           "result": "home"
+        },
+        {
+          "date": "2026-08-22",
+          "home": "Everton",
+          "away": "Crystal Palace",
+          "score": "2-0",
+          "result": "home"
+        },
+        {
+          "date": "2026-08-23",
+          "home": "Newcastle",
+          "away": "Liverpool",
+          "score": "2-2",
+          "result": "draw"
         },
         {
           "date": "2026-08-23",
@@ -1779,13 +1950,6 @@
           "away": "Bournemouth",
           "score": "2-1",
           "result": "home"
-        },
-        {
-          "date": "2026-08-23",
-          "home": "Newcastle",
-          "away": "Liverpool",
-          "score": "2-2",
-          "result": "draw"
         },
         {
           "date": "2026-08-24",
