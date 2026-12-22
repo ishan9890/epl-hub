@@ -1,6 +1,6 @@
 import pandas as pd
 
-from .config import RAW, SEASONS, USE_ODDS, USE_XG, WINDOW
+from .config import OLD_SEASONS, RAW, SEASONS, USE_ODDS, USE_XG, WINDOW
 from .elo import compute_elo
 from .odds import FEATURES as ODDS_FEATURES
 from .odds import attach_fixture_odds, attach_odds, is_odds_feature, load_odds
@@ -184,3 +184,27 @@ def build_features(played, upcoming=None, use_xg=USE_XG, use_odds=USE_ODDS):
     if use_odds:
         features += ODDS_FEATURES
     return data, features
+
+
+def build_long_features(upcoming=None, use_odds=USE_ODDS):
+    """build_features over OLD_SEASONS plus the current seasons (no xG: it starts in 2022).
+
+    Rolling form and Elo then run from 2010/11, so the same match can have different
+    feature values here than in the current-seasons table."""
+    seasons = OLD_SEASONS + SEASONS
+    missing = [s for s in OLD_SEASONS if not (RAW / f"E0_{s}.csv").exists()]
+    if missing:
+        raise FileNotFoundError(f"missing raw seasons {missing}; run `python -m pipeline.download --old`")
+    played = load_played(seasons)
+    if use_odds:
+        played = attach_odds(played, load_odds(seasons))
+    return build_features(played, upcoming, use_xg=False, use_odds=use_odds)
+
+
+def align_rows(source, rows, keys=("Date", "HomeTeam", "AwayTeam")):
+    """The rows of `source` for the same matches as `rows` (by date and teams), in the order of `rows`."""
+    keys = list(keys)
+    look = rows[keys].merge(source[keys].reset_index(names="_row"), on=keys, how="left", validate="one_to_one")
+    if look["_row"].isna().any():
+        raise ValueError(f"{int(look['_row'].isna().sum())} match(es) missing from the long history")
+    return source.loc[look["_row"].astype(int).to_numpy()].set_index(rows.index)

@@ -1,6 +1,6 @@
 import pandas as pd
 
-from .config import CURRENT, OLD_SEASONS, RAW, SEASONS
+from .config import CURRENT, LOGIT_OLD_SEASONS, OLD_SEASONS, RAW, SEASONS
 from .fixtures_fpl import download_fpl_fixtures
 from .xg import download_xg
 
@@ -19,11 +19,19 @@ def read_football_csv(url):
     return table
 
 
-def download(only_current=True, include_old=False):
+def download(only_current=True, include_old=None):
+    """Download results, fixtures and xG into data/raw.
+
+    include_old: True also fetches OLD_SEASONS, False never does. None (the default)
+    follows LOGIT_OLD_SEASONS: every old season on a full download, otherwise only
+    the ones not on disk yet (they no longer change).
+    """
     RAW.mkdir(parents=True, exist_ok=True)
-    seasons = [CURRENT] if only_current else SEASONS
-    if include_old:
-        seasons = OLD_SEASONS + seasons
+    if include_old is None and LOGIT_OLD_SEASONS:
+        old = [s for s in OLD_SEASONS if not only_current or not (RAW / f"E0_{s}.csv").exists()]
+    else:
+        old = OLD_SEASONS if include_old else []
+    seasons = old + ([CURRENT] if only_current else SEASONS)
 
     for s in seasons:
         try:
@@ -54,4 +62,4 @@ def download(only_current=True, include_old=False):
 if __name__ == "__main__":
     import sys
 
-    download(only_current=False, include_old="--old" in sys.argv)
+    download(only_current=False, include_old=True if "--old" in sys.argv else None)
