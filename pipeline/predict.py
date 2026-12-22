@@ -6,7 +6,15 @@ import numpy as np
 import pandas as pd
 
 from .config import HISTORY, MODELS, WEB_DATA
-from .features import build_features, check_team_names, is_xg_feature, load_played, load_upcoming
+from .features import (
+    align_rows,
+    build_features,
+    build_long_features,
+    check_team_names,
+    is_xg_feature,
+    load_played,
+    load_upcoming,
+)
 from .models import blend_proba
 from .odds import FEATURES as ODDS_FEATURES
 from .odds import attach_fixture_odds, is_odds_feature
@@ -83,6 +91,12 @@ def predict_next_matchweek():
         use_odds=bool(odds_features),
     )
     rows = data[data["FTR"].isna()]
+    # the logistic regression member may have learned on the longer history: give it that
+    # history's features for the same fixtures
+    long_rows = rows
+    if bundle.get("logit_long_history"):
+        long_data, _ = build_long_features(upcoming, use_odds=bool(odds_features))
+        long_rows = align_rows(long_data[long_data["FTR"].isna()], rows)
     if not set(ODDS_FEATURES) <= set(rows.columns):  # the market is shown even if the model does not use it
         rows = attach_fixture_odds(rows).set_index(rows.index)
     core = [f for f in features if not is_odds_feature(f)]
@@ -94,10 +108,11 @@ def predict_next_matchweek():
     has_odds = rows[odds_features].notna().all(axis=1).to_numpy() if odds_features else np.zeros(len(rows), bool)
     probs = np.zeros((len(rows), 3))
     if has_odds.any():
-        probs[has_odds] = blend_proba(members, rows.loc[has_odds, features])
+        probs[has_odds] = blend_proba(members, rows.loc[has_odds, features], long_rows.loc[has_odds, features])
     if (~has_odds).any():
         fallback = bundle.get("fallback", {"members": members, "features": features})
-        probs[~has_odds] = blend_proba(fallback["members"], rows.loc[~has_odds, fallback["features"]])
+        cols = fallback["features"]
+        probs[~has_odds] = blend_proba(fallback["members"], rows.loc[~has_odds, cols], long_rows.loc[~has_odds, cols])
         if odds_features:
             print(
                 f"WARNING: {int((~has_odds).sum())} fixture(s) have no bookmaker odds yet; used the blend without odds."

@@ -4,7 +4,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
-MODEL_NAME = "Blend + Elo + odds (logistic regression + cautious XGBoost)"
+MODEL_NAME = "Blend + Elo + odds (logistic regression from 2010/11 + cautious XGBoost)"
 
 
 def make_xgb():
@@ -53,12 +53,20 @@ def fit_blend(X, y, sample_weight=None):
     }
 
 
+def fit_logit(X, y, sample_weight=None):
+    return make_logit().fit(X, y, logisticregression__sample_weight=sample_weight)
+
+
 def decay_weights(dates, reference, half_life_days):
     """Weight each match by 0.5 ** (age / half-life), age measured back from `reference`."""
     age = (reference - dates).dt.days.to_numpy(dtype=float)
     return 0.5 ** (age / half_life_days)
 
 
-def blend_proba(members, X):
-    """Average the two models' probabilities."""
-    return (members["logit"].predict_proba(X) + members["xgb_small"].predict_proba(X)) / 2
+def blend_proba(members, X, X_logit=None):
+    """Average the two models' probabilities.
+
+    X_logit: features for the logistic regression member when it was trained on a longer
+    history (same columns and matches as X, values from that history); defaults to X."""
+    logit_X = X if X_logit is None else X_logit
+    return (members["logit"].predict_proba(logit_X) + members["xgb_small"].predict_proba(X)) / 2
