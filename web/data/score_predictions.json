@@ -1,37 +1,11 @@
 {
-  "generated_at": "2027-01-01T03:59:55.142361+00:00",
-  "predictions_generated_at": "2027-01-01T03:59:53.157426+00:00",
+  "generated_at": "2027-01-01T22:38:56.156909+00:00",
+  "predictions_generated_at": "2027-01-01T22:38:52.978773+00:00",
   "model": {
     "name": "Dixon-Coles goal model",
     "rescaled_to_blend": true
   },
   "matches": [
-    {
-      "date": "2027-01-01",
-      "home": "Leeds",
-      "away": "Everton",
-      "expected_goals": {
-        "home": 1.44,
-        "away": 0.85
-      },
-      "top_scores": [
-        {
-          "home": 1,
-          "away": 0,
-          "p": 0.137
-        },
-        {
-          "home": 1,
-          "away": 1,
-          "p": 0.136
-        },
-        {
-          "home": 0,
-          "away": 0,
-          "p": 0.113
-        }
-      ]
-    },
     {
       "date": "2027-01-02",
       "home": "Brighton",
