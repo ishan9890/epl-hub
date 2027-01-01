@@ -1,190 +1,268 @@
 {
-  "generated_at": "2026-12-29T22:39:31.013632+00:00",
-  "predictions_generated_at": "2026-12-29T22:39:28.359772+00:00",
+  "generated_at": "2027-01-01T03:59:55.142361+00:00",
+  "predictions_generated_at": "2027-01-01T03:59:53.157426+00:00",
   "model": {
     "name": "Dixon-Coles goal model",
     "rescaled_to_blend": true
   },
   "matches": [
     {
-      "date": "2026-12-30",
-      "home": "Coventry",
-      "away": "Brentford",
+      "date": "2027-01-01",
+      "home": "Leeds",
+      "away": "Everton",
       "expected_goals": {
-        "home": 1.25,
-        "away": 1.93
+        "home": 1.44,
+        "away": 0.85
       },
       "top_scores": [
+        {
+          "home": 1,
+          "away": 0,
+          "p": 0.137
+        },
         {
           "home": 1,
           "away": 1,
           "p": 0.136
         },
         {
-          "home": 1,
-          "away": 2,
-          "p": 0.077
-        },
-        {
-          "home": 2,
-          "away": 2,
-          "p": 0.075
+          "home": 0,
+          "away": 0,
+          "p": 0.113
         }
       ]
     },
     {
-      "date": "2026-12-30",
-      "home": "Crystal Palace",
-      "away": "Bournemouth",
+      "date": "2027-01-02",
+      "home": "Brighton",
+      "away": "Man United",
       "expected_goals": {
-        "home": 1.2,
-        "away": 1.58
+        "home": 1.91,
+        "away": 1.1
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.169
+          "p": 0.125
         },
         {
-          "home": 1,
-          "away": 2,
-          "p": 0.095
+          "home": 2,
+          "away": 1,
+          "p": 0.101
         },
         {
-          "home": 0,
+          "home": 2,
+          "away": 0,
+          "p": 0.088
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Arsenal",
+      "away": "Ipswich",
+      "expected_goals": {
+        "home": 2.83,
+        "away": 0.61
+      },
+      "top_scores": [
+        {
+          "home": 2,
+          "away": 0,
+          "p": 0.121
+        },
+        {
+          "home": 3,
+          "away": 0,
+          "p": 0.12
+        },
+        {
+          "home": 4,
           "away": 0,
           "p": 0.09
         }
       ]
     },
     {
-      "date": "2026-12-30",
-      "home": "Fulham",
-      "away": "Arsenal",
+      "date": "2027-01-02",
+      "home": "Brentford",
+      "away": "Crystal Palace",
       "expected_goals": {
-        "home": 0.72,
-        "away": 1.82
+        "home": 2.02,
+        "away": 1.04
       },
       "top_scores": [
         {
-          "home": 0,
+          "home": 1,
           "away": 1,
-          "p": 0.152
-        },
-        {
-          "home": 0,
-          "away": 2,
-          "p": 0.138
-        },
-        {
-          "home": 1,
-          "away": 2,
-          "p": 0.107
-        }
-      ]
-    },
-    {
-      "date": "2026-12-30",
-      "home": "Man United",
-      "away": "Sunderland",
-      "expected_goals": {
-        "home": 1.83,
-        "away": 0.88
-      },
-      "top_scores": [
-        {
-          "home": 1,
-          "away": 0,
-          "p": 0.138
+          "p": 0.113
         },
         {
           "home": 2,
           "away": 1,
-          "p": 0.127
+          "p": 0.102
         },
         {
           "home": 2,
           "away": 0,
-          "p": 0.119
+          "p": 0.095
         }
       ]
     },
     {
-      "date": "2026-12-30",
-      "home": "Newcastle",
-      "away": "Nott'm Forest",
+      "date": "2027-01-02",
+      "home": "Liverpool",
+      "away": "Coventry",
       "expected_goals": {
-        "home": 1.57,
-        "away": 1.17
+        "home": 2.9,
+        "away": 0.92
       },
       "top_scores": [
         {
-          "home": 1,
-          "away": 1,
-          "p": 0.145
+          "home": 3,
+          "away": 0,
+          "p": 0.086
         },
         {
           "home": 2,
-          "away": 1,
+          "away": 0,
           "p": 0.084
         },
         {
-          "home": 0,
-          "away": 0,
+          "home": 1,
+          "away": 1,
           "p": 0.083
         }
       ]
     },
     {
-      "date": "2026-12-30",
-      "home": "Aston Villa",
-      "away": "Liverpool",
+      "date": "2027-01-02",
+      "home": "Nott'm Forest",
+      "away": "Fulham",
       "expected_goals": {
-        "home": 1.61,
-        "away": 1.37
+        "home": 1.51,
+        "away": 0.96
       },
       "top_scores": [
         {
           "home": 1,
           "away": 1,
-          "p": 0.161
+          "p": 0.132
+        },
+        {
+          "home": 1,
+          "away": 0,
+          "p": 0.126
+        },
+        {
+          "home": 2,
+          "away": 1,
+          "p": 0.103
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Sunderland",
+      "away": "Hull",
+      "expected_goals": {
+        "home": 1.27,
+        "away": 0.87
+      },
+      "top_scores": [
+        {
+          "home": 1,
+          "away": 0,
+          "p": 0.171
+        },
+        {
+          "home": 1,
+          "away": 1,
+          "p": 0.128
+        },
+        {
+          "home": 0,
+          "away": 0,
+          "p": 0.117
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "home": "Bournemouth",
+      "away": "Aston Villa",
+      "expected_goals": {
+        "home": 1.73,
+        "away": 1.28
+      },
+      "top_scores": [
+        {
+          "home": 1,
+          "away": 1,
+          "p": 0.114
+        },
+        {
+          "home": 2,
+          "away": 1,
+          "p": 0.112
+        },
+        {
+          "home": 1,
+          "away": 0,
+          "p": 0.085
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "home": "Chelsea",
+      "away": "Newcastle",
+      "expected_goals": {
+        "home": 2.03,
+        "away": 1.31
+      },
+      "top_scores": [
+        {
+          "home": 2,
+          "away": 1,
+          "p": 0.113
+        },
+        {
+          "home": 1,
+          "away": 1,
+          "p": 0.101
+        },
+        {
+          "home": 2,
+          "away": 0,
+          "p": 0.076
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "home": "Man City",
+      "away": "Tottenham",
+      "expected_goals": {
+        "home": 2.03,
+        "away": 0.97
+      },
+      "top_scores": [
+        {
+          "home": 1,
+          "away": 1,
+          "p": 0.117
+        },
+        {
+          "home": 2,
+          "away": 0,
+          "p": 0.098
         },
         {
           "home": 2,
           "away": 1,
           "p": 0.09
-        },
-        {
-          "home": 2,
-          "away": 2,
-          "p": 0.086
-        }
-      ]
-    },
-    {
-      "date": "2026-12-30",
-      "home": "Ipswich",
-      "away": "Chelsea",
-      "expected_goals": {
-        "home": 1.15,
-        "away": 2.19
-      },
-      "top_scores": [
-        {
-          "home": 1,
-          "away": 1,
-          "p": 0.115
-        },
-        {
-          "home": 1,
-          "away": 2,
-          "p": 0.093
-        },
-        {
-          "home": 0,
-          "away": 2,
-          "p": 0.08
         }
       ]
     }
