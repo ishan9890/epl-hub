@@ -1,6 +1,7 @@
 """Live scoring of the shadow models. Read-only: prints only, writes nothing.
 
 Reads the frozen pre-match records in data/history_shadow/, attaches the real results,
+keeps one record per match (the last one made before kickoff, as in tracker.py)
 and compares the production blend (p_blend2) with the shadow 3-member blend (p_blend3).
 
 PROMOTION RULE (written 30 Nov 2026, before any shadow round had been scored):
@@ -26,7 +27,8 @@ from scipy.stats import poisson
 from . import dixon_coles as dc
 from .config import HISTORY
 from .features import load_played
-from .tracker import attach_results
+from .kickoffs import attach_kickoffs
+from .tracker import attach_results, one_prediction_per_match
 
 SHADOW = HISTORY.parent / "history_shadow"
 MIN_MATCHES = 380  # live matches needed before the rule applies
@@ -44,6 +46,8 @@ def load_shadow(shadow_dir=SHADOW):
         for m in snap.get("matches", []):
             row = {
                 "snapshot": path.stem,
+                "generated_at": snap["generated_at"],
+                "saved_kickoff": m.get("kickoff"),
                 "date": pd.to_datetime(m["date"]),
                 "home": m["home"],
                 "away": m["away"],
@@ -72,8 +76,8 @@ def main():
         print(f"No shadow archives found in {SHADOW}.")
         return
 
-    played = load_played()
-    df = attach_results(preds, played)
+    played = attach_kickoffs(load_played())
+    df = one_prediction_per_match(attach_results(preds, played))
     done = df[df["FTR"].isin(list(OUTCOME))].sort_values("date", kind="stable")
     print(f"{len(df)} shadow matches recorded, {len(done)} played, {len(df) - len(done)} not played yet")
     if done.empty:

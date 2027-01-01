@@ -158,6 +158,8 @@ The site shows the bookmakers' percentages (average pre-match odds, margin remov
 
 Each round's predictions are saved to `data/history/` **before kickoff** and frozen once the round's first match date arrives (the freeze is by date, not by clock time). After the matches, the **Results** tab scores them (correct or not, and log loss) against a baseline. Earlier rounds from before tracking began show real scores only, labelled "No predictions made", because predicting matches the model was trained on would be meaningless.
 
+**Each match counts once.** If the weekly update runs again after a round has started, it saves the remaining matches as a second archive. The tracker still shows one round and scores each match on the last saved prediction made before its kickoff. Kickoff times come from football-data's results files and, until a result is in, from the FPL time saved with the prediction. A prediction saved after kickoff is never scored. `python -m pipeline.shadow_check` follows the same rule.
+
 The goal model and the 3-member blend are recorded the same way in `data/history_shadow/`, frozen by date. They are not scored on the site yet; `python -m pipeline.shadow_check` scores them on played matches and applies the promotion rule above.
 
 The first tracked round (21-23 November, made by the earlier 20-feature blend) went 4 of 10 correct, with a log loss of 1.070 against a baseline of 1.048. With ten matches the standard error is about ±0.155 in log loss, so this says nothing about the model either way.
@@ -182,6 +184,7 @@ epl-hub/
 │   ├── odds.py            # pre-match bookmaker odds as margin-free probabilities
 │   ├── xg.py              # expected goals per match (FPL data), saved to data/raw/xg_<season>.csv
 │   ├── elo.py             # Elo ratings built from the results
+│   ├── kickoffs.py        # kickoff times, to tell which predictions were saved before a match
 │   ├── elo_history.py     # each club's rating after every match this season, for the Ratings tab
 │   ├── features.py        # feature engineering
 │   ├── models.py          # model definitions (one place for all of them)

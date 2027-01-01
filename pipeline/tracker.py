@@ -7,12 +7,14 @@ import pandas as pd
 
 from .config import CURRENT, HISTORY, WEB_DATA
 from .features import load_played
+from .kickoffs import attach_kickoffs
 from .odds import FEATURES as ODDS_FEATURES
 from .odds import attach_odds, load_odds
 
 LABELS = ["home", "draw", "away"]
 RESULT_NAME = {"H": "home", "D": "draw", "A": "away"}
 MIN_P = 1e-6  # stops log(0) from blowing up
+SAME_MATCH_DAYS = 3  # a match moved by more than this is a new fixture, predicted again
 
 
 def market_for(row):
@@ -52,6 +54,8 @@ def load_snapshots(history_dir):
             rows.append(
                 {
                     "snapshot": path.stem,
+                    "generated_at": snap["generated_at"],
+                    "saved_kickoff": m.get("kickoff"),
                     "date": pd.to_datetime(m["date"]),
                     "home": m["home"],
                     "away": m["away"],
@@ -67,18 +71,59 @@ def load_snapshots(history_dir):
 
 
 def attach_results(preds, played):
-    """Find the real result for each prediction (same teams, within 3 days)."""
+    """Find the real result for each prediction (same teams, within SAME_MATCH_DAYS)."""
     preds = preds.reset_index(drop=True)
     preds["pid"] = preds.index
 
-    odds = [c for c in ODDS_FEATURES if c in played.columns]
-    res = played[["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"] + odds].rename(
+    extra = [c for c in [*ODDS_FEATURES, "kickoff"] if c in played.columns]
+    res = played[["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"] + extra].rename(
         columns={"Date": "result_date", "HomeTeam": "home", "AwayTeam": "away"}
     )
     cand = preds[["pid", "home", "away", "date"]].merge(res, on=["home", "away"], how="inner")
-    cand = cand[(cand["result_date"] - cand["date"]).abs().dt.days <= 3]
-    cand = cand.drop_duplicates("pid")[["pid", "FTHG", "FTAG", "FTR"] + odds]
+    cand = cand[(cand["result_date"] - cand["date"]).abs().dt.days <= SAME_MATCH_DAYS]
+    cand = cand.drop_duplicates("pid")[["pid", "FTHG", "FTAG", "FTR"] + extra]
     return preds.merge(cand, on="pid", how="left")
+
+
+def made_before_kickoff(rows):
+    """Which predictions were saved before kickoff: True, False, or None if that is not known.
+
+    Uses the real kickoff from the results file, or the scheduled one saved with the newest
+    prediction while the result is not in yet. With neither, only predictions from an earlier
+    day are certain.
+    """
+    made = pd.to_datetime(rows["generated_at"], utc=True, format="ISO8601")
+    known = [*rows.get("kickoff", pd.Series(dtype=object)).dropna(), *rows["saved_kickoff"].dropna()[::-1]]
+    if known:
+        return list(made < pd.Timestamp(known[0]))
+    return [True if early else None for early in made < rows["date"].dt.tz_localize("UTC")]
+
+
+def one_prediction_per_match(preds):
+    """Count each match once, in the round that first predicted it.
+
+    A weekly run after a round has started saves the remaining matches again, as a second
+    archive. For each match this keeps the last prediction made before kickoff and files it
+    under the first archive that contains the match. Archives themselves are never changed.
+
+    preds: predictions with their results attached (see attach_results).
+    """
+    keep = []
+    ordered = preds.sort_values("generated_at", key=lambda s: pd.to_datetime(s, utc=True, format="ISO8601"))
+    for (home, away), pair in ordered.groupby(["home", "away"], sort=False):
+        while not pair.empty:
+            same = (pair["date"] - pair["date"].iloc[0]).abs().dt.days <= SAME_MATCH_DAYS
+            rows, pair = pair[same], pair[~same]
+            before = made_before_kickoff(rows)
+            if True in before:
+                chosen = len(before) - 1 - before[::-1].index(True)
+            elif None in before:
+                chosen = before.index(None)
+            else:
+                print(f"WARNING: {home} v {away} was only predicted after kickoff, so it is not counted.")
+                continue
+            keep.append(rows.iloc[[chosen]].assign(snapshot=rows["snapshot"].iloc[0]))
+    return pd.concat(keep).sort_index() if keep else preds.iloc[:0]
 
 
 def score_rounds(preds, played):
@@ -101,7 +146,6 @@ def score_rounds(preds, played):
         n = correct = b_correct = 0
         ll = b_ll = 0.0
         market_losses = []
-        model = grp["model_name"].iloc[0]
 
         for r in grp.sort_values("date").itertuples():
             probs = {"home": r.p_home, "draw": r.p_draw, "away": r.p_away}
@@ -139,7 +183,7 @@ def score_rounds(preds, played):
                     versus["market_correct"] += int(max(market, key=market.get) == actual)
                     versus["model_ll"] += loss
                     versus["market_ll"] += market_losses[-1]
-                d = draw_stats.setdefault(model, [0, 0.0, 0])
+                d = draw_stats.setdefault(r.model_name, [0, 0.0, 0])
                 d[0] += 1
                 d[1] += probs["draw"]
                 d[2] += int(actual == "draw")
@@ -150,7 +194,7 @@ def score_rounds(preds, played):
             {
                 "snapshot": snap,
                 "has_predictions": True,
-                "model_name": grp["model_name"].iloc[0],
+                "model_name": ", then ".join(grp["model_name"].unique()),
                 "first_date": first.strftime("%Y-%m-%d"),
                 "label": date_label(first, last),
                 "matches": matches,
@@ -263,14 +307,14 @@ def save(out, out_file):
 def build_tracker(history_dir=HISTORY, out_file=None):
     out_file = out_file or (WEB_DATA / "tracker.json")
     Path(history_dir).mkdir(parents=True, exist_ok=True)
-    played = attach_odds(load_played(), load_odds())
+    played = attach_kickoffs(attach_odds(load_played(), load_odds()))
 
     predicted, covered = [], set()
     summary = {"rounds": 0, "matches_played": 0, "matches_pending": 0}
 
     preds = load_snapshots(history_dir)
     if not preds.empty:
-        preds = attach_results(preds, played)
+        preds = one_prediction_per_match(attach_results(preds, played))
         covered = set(zip(preds["home"], preds["away"], strict=True))
         predicted, summary = score_rounds(preds, played)
 

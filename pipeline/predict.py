@@ -15,6 +15,7 @@ from .features import (
     load_played,
     load_upcoming,
 )
+from .kickoffs import load_fixture_kickoffs
 from .models import blend_proba
 from .odds import FEATURES as ODDS_FEATURES
 from .odds import attach_fixture_odds, is_odds_feature
@@ -120,10 +121,12 @@ def predict_next_matchweek():
     if odds_features:
         print(f"odds: {int(has_odds.sum())} of {len(rows)} fixtures predicted with bookmaker odds")
 
+    kickoffs = load_fixture_kickoffs()
     for (_, r), p, used_odds in zip(rows.iterrows(), probs, has_odds, strict=True):
         out["matches"].append(
             {
                 "date": r["Date"].strftime("%Y-%m-%d"),
+                "kickoff": kickoffs.get((r["HomeTeam"], r["AwayTeam"])),
                 "home": r["HomeTeam"],
                 "away": r["AwayTeam"],
                 "probs": {k: round(float(v), 3) for k, v in zip(LABELS, p, strict=True)},
