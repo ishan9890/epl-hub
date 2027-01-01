@@ -1,29 +1,31 @@
 // Best-effort club colours: a primary kit colour and an alternate used on a clash.
+// They are tuned for the site's dark background, so navy and black kits use the club's
+// white instead (Spurs, Newcastle, Fulham) and deep blues are lifted until they read clearly.
 // Keys must match the team names in your data (football-data spelling).
 const TEAMS = {
-  "Arsenal":       { code: "ARS", color: "#DB0007", alt: "#063672" },
-  "Aston Villa":   { code: "AVL", color: "#7A1F3D", alt: "#95BFE5" },
-  "Bournemouth":   { code: "BOU", color: "#D71920", alt: "#1E1E1E" },
-  "Brentford":     { code: "BRE", color: "#E30613", alt: "#F2B400" },
-  "Brighton":      { code: "BHA", color: "#0057B8", alt: "#F2D000" },
-  "Chelsea":       { code: "CHE", color: "#034694", alt: "#D9A400" },
-  "Coventry":      { code: "COV", color: "#59CBE8", alt: "#1B2A49" },
-  "Crystal Palace":{ code: "CRY", color: "#1B458F", alt: "#C4122E" },
-  "Everton":       { code: "EVE", color: "#003399", alt: "#E8C100" },
-  "Fulham":        { code: "FUL", color: "#222222", alt: "#C8102E" },
-  "Hull":          { code: "HUL", color: "#E58E0A", alt: "#1E1E1E" },
-  "Ipswich":       { code: "IPS", color: "#2B5AA6", alt: "#F2A900" },
-  "Leeds":         { code: "LEE", color: "#1D428A", alt: "#FFCD00" },
-  "Liverpool":     { code: "LIV", color: "#C8102E", alt: "#00A398" },
-  "Man City":      { code: "MCI", color: "#6CABDD", alt: "#1C2C5B" },
-  "Man United":    { code: "MUN", color: "#DA291C", alt: "#14213D" },
-  "Newcastle":     { code: "NEW", color: "#241F20", alt: "#41B6E6" },
-  "Nott'm Forest": { code: "NFO", color: "#DD0000", alt: "#1F2A44" },
-  "Sunderland":    { code: "SUN", color: "#EB172B", alt: "#1E1E1E" },
-  "Tottenham":     { code: "TOT", color: "#132257", alt: "#E6D600" },
+  "Arsenal":       { code: "ARS", color: "#F0252F", alt: "#E9CF8A" },
+  "Aston Villa":   { code: "AVL", color: "#B23A66", alt: "#95BFE5" },
+  "Bournemouth":   { code: "BOU", color: "#E62333", alt: "#F2F2EE" },
+  "Brentford":     { code: "BRE", color: "#F23540", alt: "#F2B400" },
+  "Brighton":      { code: "BHA", color: "#2F86F0", alt: "#F2D000" },
+  "Chelsea":       { code: "CHE", color: "#3D6BFF", alt: "#F0C23C" },
+  "Coventry":      { code: "COV", color: "#59CBE8", alt: "#F2F2EE" },
+  "Crystal Palace":{ code: "CRY", color: "#4A78D8", alt: "#E8455A" },
+  "Everton":       { code: "EVE", color: "#3F68F5", alt: "#E8C100" },
+  "Fulham":        { code: "FUL", color: "#F2F2EE", alt: "#E8354A" },
+  "Hull":          { code: "HUL", color: "#F59A1C", alt: "#F2F2EE" },
+  "Ipswich":       { code: "IPS", color: "#4A82E8", alt: "#F2A900" },
+  "Leeds":         { code: "LEE", color: "#F4F4F0", alt: "#FFCD00" },
+  "Liverpool":     { code: "LIV", color: "#E0213A", alt: "#00B8A8" },
+  "Man City":      { code: "MCI", color: "#6CABDD", alt: "#F2F2EE" },
+  "Man United":    { code: "MUN", color: "#E8352A", alt: "#F2F2EE" },
+  "Newcastle":     { code: "NEW", color: "#F2F2EE", alt: "#41B6E6" },
+  "Nott'm Forest": { code: "NFO", color: "#EE1C25", alt: "#F2F2EE" },
+  "Sunderland":    { code: "SUN", color: "#F0303A", alt: "#F2F2EE" },
+  "Tottenham":     { code: "TOT", color: "#F2F2EE", alt: "#8FA3E8" },
 };
 
-const FALLBACK = { color: "#5B6E61", alt: "#9AA89E" };
+const FALLBACK = { color: "#9DBDB6", alt: "#E9F5EC" };
 const CLASH = 100;   // colours closer than this count as a clash (tweak by eye)
 const warned = new Set();
 
@@ -69,7 +71,7 @@ export function kitColours(homeName, awayName) {
     : { home: home.color, away: away.color, clash: true };
 }
 
-const INK = "#12281D";
+const INK = "#071F22";     // --deep in style.css
 
 // How bright a colour looks (0 = black, 1 = white), using the standard WCAG formula.
 function luminance(hex) {
@@ -89,17 +91,18 @@ export function textOn(hex) {
   return againstWhite >= againstInk ? "#FFFFFF" : INK;
 }
 
-const SHEET = "#FAFBF7";
-const LINE_CONTRAST = 3;   // WCAG minimum for a graphic against its background
+const PAGE = "#0B2B2C";      // --turf in style.css
+const CHALK = "#E9F5EC";
+const LINE_CONTRAST = 3;     // WCAG minimum for a graphic against its background
 
-// A club colour dark enough to read as a thin line on the page; pale kits are mixed towards ink.
+// A club colour light enough to read as a thin line on the page; deep kits are mixed towards chalk.
 export function lineColour(hex) {
   const from = rgb(hex);
-  const ink = rgb(INK);
+  const chalk = rgb(CHALK);
   const mix = (a, b, t) => Math.round(a + (b - a) * t).toString(16).padStart(2, "0");
   for (let t = 0; t < 1; t += 0.05) {
-    const colour = `#${mix(from.r, ink.r, t)}${mix(from.g, ink.g, t)}${mix(from.b, ink.b, t)}`;
-    if ((luminance(SHEET) + 0.05) / (luminance(colour) + 0.05) >= LINE_CONTRAST) return colour;
+    const colour = `#${mix(from.r, chalk.r, t)}${mix(from.g, chalk.g, t)}${mix(from.b, chalk.b, t)}`;
+    if ((luminance(colour) + 0.05) / (luminance(PAGE) + 0.05) >= LINE_CONTRAST) return colour;
   }
-  return INK;
+  return CHALK;
 }
