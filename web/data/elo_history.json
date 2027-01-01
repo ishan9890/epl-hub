@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-29T22:39:29.039949+00:00",
+  "generated_at": "2027-01-01T03:59:53.689844+00:00",
   "season": "2627",
-  "results_up_to": "2026-12-27",
+  "results_up_to": "2026-12-30",
   "clubs": [
     {
       "team": "Arsenal",
       "start": 1697.4,
-      "rating": 1712.4,
+      "rating": 1717.3,
       "matches": [
         {
           "date": "2026-08-21",
@@ -143,13 +143,21 @@
           "gf": 1,
           "ga": 1,
           "rating": 1712.4
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Fulham",
+          "venue": "A",
+          "gf": 2,
+          "ga": 1,
+          "rating": 1717.3
         }
       ]
     },
     {
       "team": "Man City",
       "start": 1675.5,
-      "rating": 1674.6,
+      "rating": 1670.4,
       "matches": [
         {
           "date": "2026-08-23",
@@ -286,13 +294,21 @@
           "gf": 2,
           "ga": 1,
           "rating": 1674.6
+        },
+        {
+          "date": "2026-12-29",
+          "opponent": "Everton",
+          "venue": "A",
+          "gf": 0,
+          "ga": 0,
+          "rating": 1670.4
         }
       ]
     },
     {
       "team": "Liverpool",
       "start": 1587.5,
-      "rating": 1597.6,
+      "rating": 1609.1,
       "matches": [
         {
           "date": "2026-08-23",
@@ -429,13 +445,21 @@
           "gf": 1,
           "ga": 1,
           "rating": 1597.6
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Aston Villa",
+          "venue": "A",
+          "gf": 5,
+          "ga": 2,
+          "rating": 1609.1
         }
       ]
     },
     {
       "team": "Aston Villa",
       "start": 1570.7,
-      "rating": 1582.1,
+      "rating": 1570.7,
       "matches": [
         {
           "date": "2026-08-23",
@@ -572,13 +596,21 @@
           "gf": 2,
           "ga": 0,
           "rating": 1582.1
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Liverpool",
+          "venue": "H",
+          "gf": 2,
+          "ga": 5,
+          "rating": 1570.7
         }
       ]
     },
     {
       "team": "Brighton",
       "start": 1516.1,
-      "rating": 1565.3,
+      "rating": 1564.1,
       "matches": [
         {
           "date": "2026-08-23",
@@ -715,13 +747,21 @@
           "gf": 4,
           "ga": 0,
           "rating": 1565.3
+        },
+        {
+          "date": "2026-12-29",
+          "opponent": "Tottenham",
+          "venue": "A",
+          "gf": 1,
+          "ga": 1,
+          "rating": 1564.1
         }
       ]
     },
     {
       "team": "Brentford",
       "start": 1507.4,
-      "rating": 1532.9,
+      "rating": 1541.5,
       "matches": [
         {
           "date": "2026-08-22",
@@ -858,13 +898,21 @@
           "gf": 0,
           "ga": 0,
           "rating": 1532.9
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Coventry",
+          "venue": "A",
+          "gf": 3,
+          "ga": 1,
+          "rating": 1541.5
         }
       ]
     },
     {
       "team": "Bournemouth",
       "start": 1550.0,
-      "rating": 1531.8,
+      "rating": 1540.8,
       "matches": [
         {
           "date": "2026-08-23",
@@ -1001,13 +1049,21 @@
           "gf": 0,
           "ga": 1,
           "rating": 1531.8
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Crystal Palace",
+          "venue": "A",
+          "gf": 2,
+          "ga": 0,
+          "rating": 1540.8
         }
       ]
     },
     {
       "team": "Chelsea",
       "start": 1514.0,
-      "rating": 1519.5,
+      "rating": 1526.4,
       "matches": [
         {
           "date": "2026-08-24",
@@ -1144,156 +1200,21 @@
           "gf": 3,
           "ga": 1,
           "rating": 1519.5
-        }
-      ]
-    },
-    {
-      "team": "Newcastle",
-      "start": 1500.5,
-      "rating": 1513.4,
-      "matches": [
-        {
-          "date": "2026-08-23",
-          "opponent": "Liverpool",
-          "venue": "H",
-          "gf": 2,
-          "ga": 2,
-          "rating": 1501.1
         },
         {
-          "date": "2026-08-29",
-          "opponent": "Tottenham",
-          "venue": "A",
-          "gf": 2,
-          "ga": 0,
-          "rating": 1510.5
-        },
-        {
-          "date": "2026-09-05",
-          "opponent": "Bournemouth",
-          "venue": "H",
-          "gf": 2,
-          "ga": 2,
-          "rating": 1509.5
-        },
-        {
-          "date": "2026-09-14",
-          "opponent": "Leeds",
-          "venue": "A",
-          "gf": 1,
-          "ga": 4,
-          "rating": 1500.2
-        },
-        {
-          "date": "2026-09-19",
-          "opponent": "Hull",
-          "venue": "H",
-          "gf": 2,
-          "ga": 1,
-          "rating": 1507.7
-        },
-        {
-          "date": "2026-10-12",
-          "opponent": "Coventry",
-          "venue": "A",
-          "gf": 1,
-          "ga": 4,
-          "rating": 1497.6
-        },
-        {
-          "date": "2026-10-17",
-          "opponent": "Aston Villa",
-          "venue": "H",
-          "gf": 0,
-          "ga": 1,
-          "rating": 1487.0
-        },
-        {
-          "date": "2026-10-25",
-          "opponent": "Crystal Palace",
-          "venue": "A",
-          "gf": 2,
-          "ga": 0,
-          "rating": 1498.1
-        },
-        {
-          "date": "2026-11-02",
-          "opponent": "Everton",
-          "venue": "H",
-          "gf": 0,
-          "ga": 1,
-          "rating": 1485.8
-        },
-        {
-          "date": "2026-11-07",
-          "opponent": "Fulham",
-          "venue": "A",
-          "gf": 1,
-          "ga": 1,
-          "rating": 1487.4
-        },
-        {
-          "date": "2026-11-21",
-          "opponent": "Arsenal",
-          "venue": "H",
-          "gf": 2,
-          "ga": 2,
-          "rating": 1492.0
-        },
-        {
-          "date": "2026-11-29",
-          "opponent": "Brighton",
-          "venue": "A",
-          "gf": 1,
-          "ga": 0,
-          "rating": 1505.6
-        },
-        {
-          "date": "2026-12-02",
-          "opponent": "Man United",
-          "venue": "H",
-          "gf": 2,
-          "ga": 1,
-          "rating": 1514.0
-        },
-        {
-          "date": "2026-12-06",
-          "opponent": "Sunderland",
-          "venue": "H",
-          "gf": 0,
-          "ga": 1,
-          "rating": 1500.5
-        },
-        {
-          "date": "2026-12-12",
+          "date": "2026-12-30",
           "opponent": "Ipswich",
           "venue": "A",
-          "gf": 3,
-          "ga": 0,
-          "rating": 1508.1
-        },
-        {
-          "date": "2026-12-19",
-          "opponent": "Brentford",
-          "venue": "A",
           "gf": 4,
-          "ga": 1,
-          "rating": 1521.1
-        },
-        {
-          "date": "2026-12-26",
-          "opponent": "Man City",
-          "venue": "H",
-          "gf": 1,
-          "ga": 2,
-          "rating": 1513.4
+          "ga": 0,
+          "rating": 1526.4
         }
       ]
     },
     {
       "team": "Man United",
       "start": 1582.3,
-      "rating": 1507.2,
+      "rating": 1514.5,
       "matches": [
         {
           "date": "2026-08-22",
@@ -1430,13 +1351,21 @@
           "gf": 2,
           "ga": 0,
           "rating": 1507.2
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Sunderland",
+          "venue": "H",
+          "gf": 2,
+          "ga": 0,
+          "rating": 1514.5
         }
       ]
     },
     {
       "team": "Leeds",
       "start": 1452.1,
-      "rating": 1500.6,
+      "rating": 1512.2,
       "matches": [
         {
           "date": "2026-08-22",
@@ -1573,13 +1502,172 @@
           "gf": 0,
           "ga": 2,
           "rating": 1500.6
+        },
+        {
+          "date": "2026-12-29",
+          "opponent": "Hull",
+          "venue": "A",
+          "gf": 5,
+          "ga": 0,
+          "rating": 1512.2
+        }
+      ]
+    },
+    {
+      "team": "Newcastle",
+      "start": 1500.5,
+      "rating": 1510.4,
+      "matches": [
+        {
+          "date": "2026-08-23",
+          "opponent": "Liverpool",
+          "venue": "H",
+          "gf": 2,
+          "ga": 2,
+          "rating": 1501.1
+        },
+        {
+          "date": "2026-08-29",
+          "opponent": "Tottenham",
+          "venue": "A",
+          "gf": 2,
+          "ga": 0,
+          "rating": 1510.5
+        },
+        {
+          "date": "2026-09-05",
+          "opponent": "Bournemouth",
+          "venue": "H",
+          "gf": 2,
+          "ga": 2,
+          "rating": 1509.5
+        },
+        {
+          "date": "2026-09-14",
+          "opponent": "Leeds",
+          "venue": "A",
+          "gf": 1,
+          "ga": 4,
+          "rating": 1500.2
+        },
+        {
+          "date": "2026-09-19",
+          "opponent": "Hull",
+          "venue": "H",
+          "gf": 2,
+          "ga": 1,
+          "rating": 1507.7
+        },
+        {
+          "date": "2026-10-12",
+          "opponent": "Coventry",
+          "venue": "A",
+          "gf": 1,
+          "ga": 4,
+          "rating": 1497.6
+        },
+        {
+          "date": "2026-10-17",
+          "opponent": "Aston Villa",
+          "venue": "H",
+          "gf": 0,
+          "ga": 1,
+          "rating": 1487.0
+        },
+        {
+          "date": "2026-10-25",
+          "opponent": "Crystal Palace",
+          "venue": "A",
+          "gf": 2,
+          "ga": 0,
+          "rating": 1498.1
+        },
+        {
+          "date": "2026-11-02",
+          "opponent": "Everton",
+          "venue": "H",
+          "gf": 0,
+          "ga": 1,
+          "rating": 1485.8
+        },
+        {
+          "date": "2026-11-07",
+          "opponent": "Fulham",
+          "venue": "A",
+          "gf": 1,
+          "ga": 1,
+          "rating": 1487.4
+        },
+        {
+          "date": "2026-11-21",
+          "opponent": "Arsenal",
+          "venue": "H",
+          "gf": 2,
+          "ga": 2,
+          "rating": 1492.0
+        },
+        {
+          "date": "2026-11-29",
+          "opponent": "Brighton",
+          "venue": "A",
+          "gf": 1,
+          "ga": 0,
+          "rating": 1505.6
+        },
+        {
+          "date": "2026-12-02",
+          "opponent": "Man United",
+          "venue": "H",
+          "gf": 2,
+          "ga": 1,
+          "rating": 1514.0
+        },
+        {
+          "date": "2026-12-06",
+          "opponent": "Sunderland",
+          "venue": "H",
+          "gf": 0,
+          "ga": 1,
+          "rating": 1500.5
+        },
+        {
+          "date": "2026-12-12",
+          "opponent": "Ipswich",
+          "venue": "A",
+          "gf": 3,
+          "ga": 0,
+          "rating": 1508.1
+        },
+        {
+          "date": "2026-12-19",
+          "opponent": "Brentford",
+          "venue": "A",
+          "gf": 4,
+          "ga": 1,
+          "rating": 1521.1
+        },
+        {
+          "date": "2026-12-26",
+          "opponent": "Man City",
+          "venue": "H",
+          "gf": 1,
+          "ga": 2,
+          "rating": 1513.4
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Nott'm Forest",
+          "venue": "H",
+          "gf": 2,
+          "ga": 2,
+          "rating": 1510.4
         }
       ]
     },
     {
       "team": "Hull",
       "start": 1450.0,
-      "rating": 1491.5,
+      "rating": 1479.9,
       "matches": [
         {
           "date": "2026-08-22",
@@ -1716,13 +1804,21 @@
           "gf": 1,
           "ga": 1,
           "rating": 1491.5
+        },
+        {
+          "date": "2026-12-29",
+          "opponent": "Leeds",
+          "venue": "H",
+          "gf": 0,
+          "ga": 5,
+          "rating": 1479.9
         }
       ]
     },
     {
       "team": "Nott'm Forest",
       "start": 1482.5,
-      "rating": 1473.2,
+      "rating": 1476.1,
       "matches": [
         {
           "date": "2026-08-22",
@@ -1859,13 +1955,21 @@
           "gf": 0,
           "ga": 2,
           "rating": 1473.2
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Newcastle",
+          "venue": "A",
+          "gf": 2,
+          "ga": 2,
+          "rating": 1476.1
         }
       ]
     },
     {
       "team": "Sunderland",
       "start": 1494.0,
-      "rating": 1473.2,
+      "rating": 1466.0,
       "matches": [
         {
           "date": "2026-08-22",
@@ -2002,13 +2106,21 @@
           "gf": 2,
           "ga": 0,
           "rating": 1473.2
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Man United",
+          "venue": "A",
+          "gf": 0,
+          "ga": 2,
+          "rating": 1466.0
         }
       ]
     },
     {
       "team": "Everton",
       "start": 1476.6,
-      "rating": 1457.4,
+      "rating": 1461.5,
       "matches": [
         {
           "date": "2026-08-22",
@@ -2145,13 +2257,21 @@
           "gf": 0,
           "ga": 2,
           "rating": 1457.4
+        },
+        {
+          "date": "2026-12-29",
+          "opponent": "Man City",
+          "venue": "H",
+          "gf": 0,
+          "ga": 0,
+          "rating": 1461.5
         }
       ]
     },
     {
       "team": "Tottenham",
       "start": 1421.9,
-      "rating": 1455.3,
+      "rating": 1456.6,
       "matches": [
         {
           "date": "2026-08-22",
@@ -2288,13 +2408,21 @@
           "gf": 1,
           "ga": 0,
           "rating": 1455.3
+        },
+        {
+          "date": "2026-12-29",
+          "opponent": "Brighton",
+          "venue": "H",
+          "gf": 1,
+          "ga": 1,
+          "rating": 1456.6
         }
       ]
     },
     {
       "team": "Fulham",
       "start": 1487.5,
-      "rating": 1448.0,
+      "rating": 1443.2,
       "matches": [
         {
           "date": "2026-08-24",
@@ -2431,13 +2559,21 @@
           "gf": 0,
           "ga": 4,
           "rating": 1448.0
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Arsenal",
+          "venue": "H",
+          "gf": 1,
+          "ga": 2,
+          "rating": 1443.2
         }
       ]
     },
     {
       "team": "Crystal Palace",
       "start": 1472.3,
-      "rating": 1433.4,
+      "rating": 1424.4,
       "matches": [
         {
           "date": "2026-08-22",
@@ -2574,13 +2710,21 @@
           "gf": 1,
           "ga": 1,
           "rating": 1433.4
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Bournemouth",
+          "venue": "H",
+          "gf": 0,
+          "ga": 2,
+          "rating": 1424.4
         }
       ]
     },
     {
       "team": "Coventry",
       "start": 1450.0,
-      "rating": 1417.9,
+      "rating": 1409.3,
       "matches": [
         {
           "date": "2026-08-21",
@@ -2717,13 +2861,21 @@
           "gf": 1,
           "ga": 3,
           "rating": 1417.9
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Brentford",
+          "venue": "H",
+          "gf": 1,
+          "ga": 3,
+          "rating": 1409.3
         }
       ]
     },
     {
       "team": "Ipswich",
       "start": 1340.5,
-      "rating": 1341.3,
+      "rating": 1334.4,
       "matches": [
         {
           "date": "2026-08-22",
@@ -2860,6 +3012,14 @@
           "gf": 0,
           "ga": 0,
           "rating": 1341.3
+        },
+        {
+          "date": "2026-12-30",
+          "opponent": "Chelsea",
+          "venue": "H",
+          "gf": 0,
+          "ga": 4,
+          "rating": 1334.4
         }
       ]
     }
