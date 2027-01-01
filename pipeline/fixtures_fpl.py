@@ -44,6 +44,7 @@ def download_fpl_fixtures():
                 "Date": kickoff.strftime("%d/%m/%Y"),
                 "HomeTeam": names[f["team_h"]],
                 "AwayTeam": names[f["team_a"]],
+                "Kickoff": kickoff.isoformat(),
                 "gameweek": f["event"],
             }
         )

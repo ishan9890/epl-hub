@@ -114,6 +114,7 @@ def build():
         shadow_matches.append(
             {
                 "date": m["date"],
+                "kickoff": m.get("kickoff"),
                 "home": m["home"],
                 "away": m["away"],
                 "p_blend2": {k: round(float(v), 4) for k, v in zip(("home", "draw", "away"), p_blend[i], strict=True)},
