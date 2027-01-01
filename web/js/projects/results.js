@@ -43,12 +43,16 @@ function marketComparison(market) {
   const box = el("div", "versus");
   box.append(el("p", "board-label", "Against the bookmakers"));
   const gap = market.model_log_loss - market.market_log_loss;
+  const board = el("div", "board");
+  board.append(
+    stat(pct(market.market_accuracy), "picked correctly by the bookmakers", `Model ${pct(market.model_accuracy)}.`),
+    stat(market.market_log_loss.toFixed(3), "bookmakers' log loss", `Model ${market.model_log_loss.toFixed(3)}.`),
+  );
   const lead = gap === 0 ? "They are level so far."
     : `${gap < 0 ? "The model is" : "The bookmakers are"} ahead so far.`;
   box.append(
-    el("p", "", `Log loss over ${market.n} matches: model ${market.model_log_loss.toFixed(3)}, ` +
-      `bookmakers ${market.market_log_loss.toFixed(3)}. ${lead} ` +
-      `Results picked correctly: model ${pct(market.model_accuracy)}, bookmakers ${pct(market.market_accuracy)}.`),
+    board,
+    el("p", "", `${lead} Both are scored on the same ${market.n} matches.`),
     el("p", "muted", "Bookmakers means the average pre-match odds with the margin removed. " +
       "Beating them is much harder than beating the baseline." +
       (market.n < 100 ? " With this few matches, the gap between the two is mostly luck." : "")),
@@ -57,7 +61,7 @@ function marketComparison(market) {
 }
 
 function scoreboard(summary) {
-  const box = el("div", "notice");
+  const box = el("div", "notice scoreboard");
   if (!summary || summary.matches_played === 0) {
     const waiting = summary?.matches_pending ?? 0;
     box.textContent = waiting > 0
@@ -162,6 +166,18 @@ function matchRow(m, withPrediction) {
   return row;
 }
 
+// One mark per match, filled when the pick was right, so rounds can be compared without opening them.
+function roundMarks(round) {
+  const box = el("span", "round-marks");
+  box.setAttribute("aria-hidden", "true");   // the summary line says "5 of 10 correct"
+  for (const m of round.matches) {
+    const mark = el("i");
+    if (m.result) mark.dataset.ok = String(m.correct);
+    box.append(mark);
+  }
+  return box;
+}
+
 function roundBlock(round, open) {
   const details = el("details", "round");
   details.open = open;
@@ -170,8 +186,9 @@ function roundBlock(round, open) {
   const title = el("span", "round-title");
   title.append(
     el("strong", "", round.label),
-    el("span", "chip", round.has_predictions ? round.model_name : "No predictions made"),
+    ...(round.has_predictions ? [] : [el("span", "chip", "No predictions made")]),
   );
+  if (round.played > 0 && round.has_predictions) title.append(roundMarks(round));
   head.append(title);
 
   if (round.has_predictions) {
@@ -192,6 +209,7 @@ function roundBlock(round, open) {
     head.append(stats);
   }
   details.append(head);
+  if (round.has_predictions) details.append(el("p", "muted", `Model: ${round.model_name}`));
 
   const days = new Map();
   for (const m of round.matches) {

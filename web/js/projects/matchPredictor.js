@@ -1,4 +1,5 @@
 import { formatUpdated } from "../api.js";
+import { createPitch } from "../pitch.js";
 import { kitColours, teamInfo } from "../teams.js";
 
 const KEYS = ["home", "draw", "away"];
@@ -75,37 +76,6 @@ async function loadPositions() {
   }
 }
 
-function attachPositions(rows, positions) {
-  for (const row of rows) {
-    for (const name of row.querySelectorAll(".team[data-team]")) {
-      const pos = positions.get(name.dataset.team);
-      if (!pos) continue;
-      const tag = el("span", "table-pos", ordinal(pos));
-      tag.setAttribute("aria-label", `, ${ordinal(pos)} in the table`);
-      name.append(tag);
-    }
-  }
-}
-
-function figure(value) {
-  const box = el("div", "fig");
-  box.append(el("span", "num", String(pct(value))), el("span", "pc", "%"));
-  return box;
-}
-
-// The bookmakers' view of the same match. Older data files have no market field.
-function marketLine(m) {
-  const box = el("div", "market");
-  box.append(el("span", "lbl", "Bookmakers"));
-  const names = { home: teamInfo(m.home).code, draw: "Draw", away: teamInfo(m.away).code };
-  for (const key of KEYS) {
-    const item = el("span", "tm");
-    item.append(el("span", "", names[key]), el("b", "", `${pct(m.market[key])}%`));
-    box.append(item);
-  }
-  return box;
-}
-
 function marketNote(matches) {
   const missing = matches.filter((m) => !m.market).length;
   let text = "Bookmakers shows the average pre-match odds as percentages, with the bookmakers' margin removed. " +
@@ -116,49 +86,136 @@ function marketNote(matches) {
   return el("p", "trust score-note", text);
 }
 
-function fixture(m, index) {
+// Three coloured segments, sized by chance. Drawn as decoration: the numbers are always beside it.
+function tape(m, leadKey) {
+  const box = el("span", "tape");
+  box.setAttribute("aria-hidden", "true");
+  for (const key of KEYS) {
+    const seg = el("i", key === leadKey ? "lean" : "");
+    seg.dataset.key = key;
+    seg.style.setProperty("--p", m.probs[key] * 100);
+    box.append(seg);
+  }
+  return box;
+}
+
+// One match in the list: a button that puts the match on the pitch.
+function fixture(m, index, onPick) {
   const kit = kitColours(m.home, m.away);
   const v = verdict(m);
 
-  const row = el("article", "fixture");
+  const row = el("button", "fixture");
+  row.type = "button";
   row.style.setProperty("--row", index);
   row.style.setProperty("--home", kit.home);
   row.style.setProperty("--away", kit.away);
-  row.style.setProperty("--hp", m.probs.home * 100);
-  row.style.setProperty("--dp", m.probs.draw * 100);
-
-  const home = el("div", "side home");
-  home.append(teamName(m.home), figure(m.probs.home));
-
-  const mid = el("div", "mid");
-  mid.append(figure(m.probs.draw), el("small", "", "draw"));
-
-  const away = el("div", "side away");
-  away.append(teamName(m.away), figure(m.probs.away));
-
-  const sides = el("div", "sides");
-  sides.append(home, mid, away);
-
-  const tape = el("div", "tape");
-  tape.setAttribute("role", "img");
-  tape.setAttribute(
-    "aria-label",
+  row.setAttribute("aria-label",
     `${m.home} ${pct(m.probs.home)} percent, draw ${pct(m.probs.draw)} percent, ` +
-    `${m.away} ${pct(m.probs.away)} percent. ${v.text}.`
-  );
+    `${m.away} ${pct(m.probs.away)} percent. ${v.text}. ${dayShort(m.date)}.`);
+
+  const sides = el("span", "sides");
+  sides.append(el("span", "team", m.home), el("span", "team away", m.away));
+
+  const figures = el("span", "figures");
   for (const key of KEYS) {
-    const seg = el("i", key === v.key ? "lean" : "");
-    seg.dataset.key = key;
-    seg.style.setProperty("--p", m.probs[key] * 100);
-    tape.append(seg);
+    figures.append(el("span", key === v.key ? "lean" : "", `${key === "draw" ? "Draw " : ""}${pct(m.probs[key])}%`));
   }
 
-  const meta = el("div", "meta");
-  meta.append(el("span", "", v.text), el("span", "when", dayShort(m.date)));
-
-  row.append(sides, tape, meta);
-  if (m.market) row.append(marketLine(m));
+  row.append(el("span", "when", dayShort(m.date)), sides, tape(m, v.key), figures);
+  row.addEventListener("click", () => onPick(m));
   return row;
+}
+
+// ---------- the stage: one match in full, drawn on a pitch ----------
+
+function bigFigure(label, value, side, position) {
+  const box = el("div", `big ${side}`);
+  const name = el("h2", "team", label);
+  if (position) {
+    const tag = el("span", "table-pos", ordinal(position));
+    tag.title = "League position";
+    name.append(tag);
+  }
+  const num = el("div", "num", String(pct(value)));
+  num.append(el("span", "pc", "%"));
+  box.append(name, num);
+  return box;
+}
+
+function fact(title, items, valueFirst = false) {
+  const box = el("div", "fact");
+  box.append(el("h3", "", title));
+  const line = el("p");
+  for (const [label, value] of items) {
+    const item = el("span", "pair");
+    const parts = [el("span", "", label), el("b", "", value)];
+    item.append(...(valueFirst ? parts.reverse() : parts));
+    line.append(item);
+  }
+  box.append(line);
+  return box;
+}
+
+function facts(m, score) {
+  const box = el("div", "facts");
+  const home = teamInfo(m.home).code;
+  const away = teamInfo(m.away).code;
+  if (score?.top_scores?.length) {
+    box.append(fact("Likeliest scores",
+      score.top_scores.map((t) => [`${pct(t.p)}%`, `${t.home}${DASH}${t.away}`]), true));
+  }
+  if (score?.expected_goals) {
+    box.append(fact("Expected goals",
+      [[home, score.expected_goals.home.toFixed(1)], [away, score.expected_goals.away.toFixed(1)]]));
+  }
+  if (m.market) {
+    box.append(fact("Bookmakers",
+      [[home, `${pct(m.market.home)}%`], ["Draw", `${pct(m.market.draw)}%`], [away, `${pct(m.market.away)}%`]]));
+  }
+  return box;
+}
+
+// Draws the chosen match. `context` fills in later with league positions and scores.
+function createStage(onStep) {
+  const node = el("section", "stage");
+  node.setAttribute("aria-label", "Selected match");
+  const top = el("div", "stage-top");
+  const lead = el("p", "stage-lead");
+  lead.setAttribute("aria-live", "polite");
+  const steps = el("div", "steps");
+  for (const [by, label, d] of [[-1, "Previous match", "M14 6l-6 6 6 6"], [1, "Next match", "M10 6l6 6-6 6"]]) {
+    const button = el("button");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    button.addEventListener("click", () => onStep(by));
+    steps.append(button);
+  }
+  top.append(lead, steps);
+
+  const figures = el("div", "stage-figures");
+  const pitch = createPitch();
+  const key = el("p", "pitch-key");
+  const details = el("div", "stage-facts");
+  node.append(top, figures, pitch.node, key, details);
+
+  return {
+    node,
+    draw(m, animate) {
+      pitch.show(m.probs, kitColours(m.home, m.away), m.market, animate);
+    },
+    write(m, context) {
+      lead.textContent = `${verdict(m).text}, ${dayLong(m.date)}`;
+      figures.replaceChildren(
+        bigFigure(m.home, m.probs.home, "home", context.positions?.get(m.home)),
+        bigFigure("Draw", m.probs.draw, "draw"),
+        bigFigure(m.away, m.probs.away, "away", context.positions?.get(m.away)),
+      );
+      key.textContent = "The more of the pitch a side covers, the likelier it is to win. The open middle is the draw." +
+        (m.market ? " Dashed lines show where the bookmakers would split it." : "");
+      details.replaceChildren(facts(m, context.scores?.get(scoreKey(m))));
+    },
+  };
 }
 
 function groupByDay(entries) {
@@ -168,6 +225,12 @@ function groupByDay(entries) {
     groups.get(entry.m.date).push(entry);
   }
   return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+}
+
+// The entries in the order the list shows them.
+function ordered(entries, mode) {
+  if (mode === "day") return groupByDay(entries).flatMap(([, group]) => group);
+  return [...entries].sort((a, b) => clarity(b.m) - clarity(a.m));
 }
 
 // Moves the existing rows into the chosen layout (it never rebuilds them).
@@ -189,8 +252,7 @@ function drawList(list, entries, mode) {
   }
 
   const flat = el("section", "fixtures-flat");
-  const ordered = [...entries].sort((a, b) => clarity(b.m) - clarity(a.m));
-  flat.append(...ordered.map((entry) => entry.row));
+  flat.append(...ordered(entries, mode).map((entry) => entry.row));
   list.append(flat);
 }
 
@@ -214,15 +276,17 @@ function roundIsOver(lastDate, now = new Date()) {
 
 function trustNote(data) {
   const model = data.model;
-  let text = `${formatUpdated(data.generated_at)}.`;
+  let text = "";
   if (model?.test_matches) {
-    text += ` On the latest ${model.test_matches} matches the model picked ${pct(model.accuracy)}% ` +
+    text += `On the latest ${model.test_matches} matches the model picked ${pct(model.accuracy)}% ` +
       `of results correctly, against ${pct(model.baseline_accuracy)}% for always choosing the most ` +
       `common result. Probability score (log loss, lower is better): ${model.log_loss} against ` +
-      `${model.baseline_log_loss}.`;
+      `${model.baseline_log_loss}. `;
   }
+  text += `${formatUpdated(data.generated_at)}.`;
   return el("p", "trust", text);
 }
+
 // ---------- experimental score predictions (separate goal model) ----------
 
 const SCORES_URL = "data/score_predictions.json";   // relative to the HTML page, like other fetches
@@ -243,48 +307,13 @@ async function loadScores(data) {
   }
 }
 
-function scoreLine(m, s) {
-  const box = el("div", "scores");
-
-  const likely = el("div", "likely");
-  likely.append(el("span", "lbl", "Likeliest scores"));
-  for (const t of s.top_scores) {
-    const item = el("span", "sc");
-    item.append(el("b", "", `${t.home}${DASH}${t.away}`), el("span", "", `${pct(t.p)}%`));
-    likely.append(item);
-  }
-  box.append(likely);
-
-  if (s.expected_goals) {
-    const xg = el("div", "xg");
-    xg.append(el("span", "lbl", "Expected goals"));
-    for (const [name, value] of [[m.home, s.expected_goals.home], [m.away, s.expected_goals.away]]) {
-      const item = el("span", "tm");
-      item.append(el("span", "", teamInfo(name).code), el("b", "", value.toFixed(1)));
-      xg.append(item);
-    }
-    box.append(xg);
-  }
-  return box;
-}
-
-function attachScores(entries, scoreMap) {
-  let added = 0;
-  for (const { m, row } of entries) {
-    const s = scoreMap.get(scoreKey(m));
-    if (!s || !Array.isArray(s.top_scores) || s.top_scores.length === 0) continue;
-    row.append(scoreLine(m, s));
-    added += 1;
-  }
-  return added;
-}
-
 function scoreNote() {
   return el("p", "trust score-note",
-    "Scores come from a separate goal model (Dixon-Coles), rescaled to agree with the percentages above. " +
+    "Scores come from a separate goal model (Dixon-Coles), rescaled to agree with the win and draw chances. " +
     "They are experimental and have not been checked on live matches yet. " +
     "In back-tests, even the likeliest exact score happened in only about one match in ten.");
 }
+
 export function render(container, data) {
   const matches = data.matches ?? [];
   const dates = matches.map((m) => m.date).sort();
@@ -312,15 +341,41 @@ export function render(container, data) {
       "so the matches below are the last ones the model predicted."));
   }
 
-  const entries = matches.map((m, i) => ({ m, row: fixture(m, i) }));
-  const rows = entries.map((entry) => entry.row);
-
+  const context = { positions: null, scores: null };
+  const layout = el("div", "match-layout");
   const list = el("div", "fixture-list");
   if (firstRender) list.classList.add("enter");
 
   let mode = "day";
-  const options = [["day", "By day"], ["clarity", "Clearest first"]];
+  let current = null;
+  const stage = createStage(step);
 
+  function select(m, animate = true) {
+    current = m;
+    for (const entry of entries) entry.row.setAttribute("aria-pressed", String(entry.m === m));
+    stage.draw(m, animate && !prefersReducedMotion());
+    stage.write(m, context);
+  }
+
+  // Where the stage sits above the list (phones), bring it back into view after a pick.
+  function pick(m) {
+    select(m);
+    if (stage.node.getBoundingClientRect().top < 0) {
+      stage.node.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    }
+  }
+
+  // Previous and next follow the order on screen, and wrap around at the ends.
+  function step(by) {
+    const order = ordered(entries, mode);
+    const at = order.findIndex((entry) => entry.m === current);
+    select(order[(at + by + order.length) % order.length].m);
+  }
+
+  const entries = matches.map((m, i) => ({ m, row: fixture(m, i, pick) }));
+  const rows = entries.map((entry) => entry.row);
+
+  const options = [["day", "By day"], ["clarity", "Clearest first"]];
   const buttons = options.map(([value, label]) => {
     const button = el("button", "", label);
     button.type = "button";
@@ -343,24 +398,33 @@ export function render(container, data) {
   control.setAttribute("role", "group");
   control.setAttribute("aria-label", "Order of matches");
   control.append(...buttons);
-  head.append(control);
-
   drawList(list, entries, mode);
-  const trust = trustNote(data);
-  container.append(list);
-  if (matches.some((m) => m.market)) container.append(marketNote(matches));
-  container.append(trust);
+  const side = el("div", "match-side");
+  side.append(control, list);
+  layout.append(stage.node, side);
+
+  const more = el("details", "about");
+  more.append(el("summary", "", "How these numbers are made"));
+  if (matches.some((m) => m.market)) more.append(marketNote(matches));
+  container.append(layout, trustNote(data), more);
+
+  // start on the next match still to come
+  const today = new Date().toISOString().slice(0, 10);
+  const byDate = ordered(entries, "day");
+  select((byDate.find((entry) => entry.m.date >= today) ?? byDate[0]).m, firstRender);
   firstRender = false;
 
-  // league positions are extra context; show them if the table data loads
+  // positions and scores are extra context; they join the stage when they load.
+  // If the reader has already left this tab, `list` is detached and we stop.
   loadPositions().then((positions) => {
-    if (positions && list.isConnected) attachPositions(rows, positions);
+    if (!positions || !list.isConnected) return;
+    context.positions = positions;
+    stage.write(current, context);
   });
-
-  // scores arrive later; if the user has already left this tab, `list` is detached and we stop
-  loadScores(data).then((scoreMap) => {
-    if (!scoreMap || !list.isConnected) return;
-    if (attachScores(entries, scoreMap) === 0) return;
-    container.insertBefore(scoreNote(), trust);
+  loadScores(data).then((scores) => {
+    if (!scores || !list.isConnected) return;
+    context.scores = scores;
+    stage.write(current, context);
+    if (matches.some((m) => scores.get(scoreKey(m))?.top_scores?.length)) more.append(scoreNote());
   });
 }

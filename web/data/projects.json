@@ -6,6 +6,12 @@
     "data": "data/match_predictor.json"
   },
   {
+    "id": "results",
+    "title": "Results",
+    "module": "./projects/results.js",
+    "data": "data/tracker.json"
+  },
+  {
     "id": "league-table",
     "title": "Table",
     "module": "./projects/leagueTable.js",
@@ -22,11 +28,5 @@
     "title": "Ratings",
     "module": "./projects/eloRatings.js",
     "data": "data/elo_history.json"
-  },
-  {
-    "id": "results",
-    "title": "Results",
-    "module": "./projects/results.js",
-    "data": "data/tracker.json"
   }
 ]

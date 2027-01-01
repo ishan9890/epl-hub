@@ -4,6 +4,25 @@ const nav = document.querySelector("#nav");
 const app = document.querySelector("#app");
 const FADE_MS = 160;
 
+// Tab icons, shown in the bottom bar on phones. A project without one just shows its title.
+const ICONS = {
+  "match-predictor": "M3 5h18v14H3zM12 5v14M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
+  results: "M4 12.5l5 5L20 6.5",
+  "league-table": "M4 6h16M4 12h16M4 18h16",
+  season: "M5 20v-5M12 20V10M19 20V4",
+  ratings: "M3 17l6-6 4 3 8-9",
+};
+
+function icon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICONS[id]);
+  svg.append(path);
+  return svg;
+}
+
 const indicator = document.createElement("span");
 indicator.className = "nav-indicator";
 
@@ -103,7 +122,8 @@ async function start() {
     for (const p of projects) {
       const link = document.createElement("a");
       link.href = `#${p.id}`;
-      link.textContent = p.title;
+      if (ICONS[p.id]) link.append(icon(p.id));
+      link.append(p.title);
       link.dataset.id = p.id;
       nav.append(link);
     }

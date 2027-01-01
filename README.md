@@ -211,7 +211,7 @@ epl-hub/
 ├── web/                   # JavaScript: the website
 │   ├── index.html
 │   ├── css/style.css
-│   ├── js/                # main.js, api.js, teams.js (club codes and kit colours), projects/ (one module per tab)
+│   ├── js/                # main.js, api.js, teams.js (club codes and kit colours), pitch.js (the match drawn on a pitch), projects/ (one module per tab)
 │   └── data/              # JSON written by Python, read by the site
 ├── data/
 │   ├── history/           # archived pre-match predictions (committed)
@@ -326,6 +326,7 @@ Raw data is not stored in this repository; the pipeline downloads it.
 - [x] xG data, downloaded weekly; tested as a feature and not adopted yet (see Evaluation)
 - [ ] Revisit the draw underprediction only under the draw rule above
 - [x] Elo charts: a Ratings tab with every club's rating through the season
+- [x] Site redesign: each match drawn on a pitch, a dark theme and a bottom tab bar on phones
 
 ## License
 
