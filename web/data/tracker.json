@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-29T07:40:16.671826+00:00",
+  "generated_at": "2026-12-29T22:39:30.224988+00:00",
   "message": "",
   "tracking_started": "2026-11-21",
   "summary": {
-    "rounds": 8,
+    "rounds": 9,
     "matches_played": 70,
-    "matches_pending": 10,
+    "matches_pending": 17,
     "accuracy": 0.5,
     "accuracy_se": 0.06,
     "log_loss": 1.018,
@@ -46,6 +46,161 @@
     }
   },
   "rounds": [
+    {
+      "snapshot": "pred_2026-12-30",
+      "has_predictions": true,
+      "model_name": "Blend + Elo + odds (logistic regression from 2010/11 + cautious XGBoost)",
+      "first_date": "2026-12-30",
+      "label": "30 Dec 2026",
+      "matches": [
+        {
+          "date": "2026-12-30",
+          "home": "Coventry",
+          "away": "Brentford",
+          "probs": {
+            "home": 0.231,
+            "draw": 0.297,
+            "away": 0.472
+          },
+          "pick": "away",
+          "market": {
+            "home": 0.224,
+            "draw": 0.239,
+            "away": 0.537
+          },
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-30",
+          "home": "Crystal Palace",
+          "away": "Bournemouth",
+          "probs": {
+            "home": 0.216,
+            "draw": 0.359,
+            "away": 0.425
+          },
+          "pick": "away",
+          "market": {
+            "home": 0.271,
+            "draw": 0.254,
+            "away": 0.474
+          },
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-30",
+          "home": "Fulham",
+          "away": "Arsenal",
+          "probs": {
+            "home": 0.141,
+            "draw": 0.198,
+            "away": 0.661
+          },
+          "pick": "away",
+          "market": {
+            "home": 0.148,
+            "draw": 0.215,
+            "away": 0.637
+          },
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-30",
+          "home": "Man United",
+          "away": "Sunderland",
+          "probs": {
+            "home": 0.643,
+            "draw": 0.206,
+            "away": 0.15
+          },
+          "pick": "home",
+          "market": {
+            "home": 0.606,
+            "draw": 0.219,
+            "away": 0.175
+          },
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-30",
+          "home": "Newcastle",
+          "away": "Nott'm Forest",
+          "probs": {
+            "home": 0.428,
+            "draw": 0.305,
+            "away": 0.266
+          },
+          "pick": "home",
+          "market": {
+            "home": 0.453,
+            "draw": 0.269,
+            "away": 0.278
+          },
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-30",
+          "home": "Aston Villa",
+          "away": "Liverpool",
+          "probs": {
+            "home": 0.394,
+            "draw": 0.351,
+            "away": 0.255
+          },
+          "pick": "home",
+          "market": {
+            "home": 0.372,
+            "draw": 0.248,
+            "away": 0.38
+          },
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        },
+        {
+          "date": "2026-12-30",
+          "home": "Ipswich",
+          "away": "Chelsea",
+          "probs": {
+            "home": 0.162,
+            "draw": 0.256,
+            "away": 0.582
+          },
+          "pick": "away",
+          "market": {
+            "home": 0.19,
+            "draw": 0.225,
+            "away": 0.585
+          },
+          "result": null,
+          "score": null,
+          "correct": null,
+          "log_loss": null
+        }
+      ],
+      "played": 0,
+      "pending": 7,
+      "correct": 0,
+      "log_loss": null,
+      "baseline_log_loss": null,
+      "market_log_loss": null
+    },
     {
       "snapshot": "pred_2026-12-29",
       "has_predictions": true,

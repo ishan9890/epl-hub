@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T07:40:13.751895+00:00",
+  "generated_at": "2026-12-29T22:39:28.359772+00:00",
   "model": {
     "model_name": "Blend + Elo + odds (logistic regression from 2010/11 + cautious XGBoost)",
     "test_period": "20 Dec 2025 to 27 Dec 2026",
@@ -12,134 +12,123 @@
   "message": "",
   "matches": [
     {
-      "date": "2026-12-29",
-      "home": "Hull",
-      "away": "Leeds",
-      "probs": {
-        "home": 0.283,
-        "draw": 0.342,
-        "away": 0.374
-      },
-      "pick": "away",
-      "uses_odds": false,
-      "market": null
-    },
-    {
-      "date": "2026-12-29",
-      "home": "Tottenham",
-      "away": "Brighton",
-      "probs": {
-        "home": 0.265,
-        "draw": 0.293,
-        "away": 0.442
-      },
-      "pick": "away",
-      "uses_odds": false,
-      "market": null
-    },
-    {
-      "date": "2026-12-29",
-      "home": "Everton",
-      "away": "Man City",
-      "probs": {
-        "home": 0.184,
-        "draw": 0.237,
-        "away": 0.579
-      },
-      "pick": "away",
-      "uses_odds": false,
-      "market": null
-    },
-    {
       "date": "2026-12-30",
       "home": "Coventry",
       "away": "Brentford",
       "probs": {
-        "home": 0.27,
-        "draw": 0.319,
-        "away": 0.412
+        "home": 0.231,
+        "draw": 0.297,
+        "away": 0.472
       },
       "pick": "away",
-      "uses_odds": false,
-      "market": null
+      "uses_odds": true,
+      "market": {
+        "home": 0.224,
+        "draw": 0.239,
+        "away": 0.537
+      }
     },
     {
       "date": "2026-12-30",
       "home": "Crystal Palace",
       "away": "Bournemouth",
       "probs": {
-        "home": 0.187,
-        "draw": 0.343,
-        "away": 0.471
+        "home": 0.216,
+        "draw": 0.359,
+        "away": 0.425
       },
       "pick": "away",
-      "uses_odds": false,
-      "market": null
+      "uses_odds": true,
+      "market": {
+        "home": 0.271,
+        "draw": 0.254,
+        "away": 0.474
+      }
     },
     {
       "date": "2026-12-30",
       "home": "Fulham",
       "away": "Arsenal",
       "probs": {
-        "home": 0.165,
-        "draw": 0.223,
-        "away": 0.613
+        "home": 0.141,
+        "draw": 0.198,
+        "away": 0.661
       },
       "pick": "away",
-      "uses_odds": false,
-      "market": null
+      "uses_odds": true,
+      "market": {
+        "home": 0.148,
+        "draw": 0.215,
+        "away": 0.637
+      }
     },
     {
       "date": "2026-12-30",
       "home": "Man United",
       "away": "Sunderland",
       "probs": {
-        "home": 0.612,
-        "draw": 0.212,
-        "away": 0.176
+        "home": 0.643,
+        "draw": 0.206,
+        "away": 0.15
       },
       "pick": "home",
-      "uses_odds": false,
-      "market": null
+      "uses_odds": true,
+      "market": {
+        "home": 0.606,
+        "draw": 0.219,
+        "away": 0.175
+      }
     },
     {
       "date": "2026-12-30",
       "home": "Newcastle",
       "away": "Nott'm Forest",
       "probs": {
-        "home": 0.49,
-        "draw": 0.291,
-        "away": 0.219
+        "home": 0.428,
+        "draw": 0.305,
+        "away": 0.266
       },
       "pick": "home",
-      "uses_odds": false,
-      "market": null
+      "uses_odds": true,
+      "market": {
+        "home": 0.453,
+        "draw": 0.269,
+        "away": 0.278
+      }
     },
     {
       "date": "2026-12-30",
       "home": "Aston Villa",
       "away": "Liverpool",
       "probs": {
-        "home": 0.442,
-        "draw": 0.34,
-        "away": 0.218
+        "home": 0.394,
+        "draw": 0.351,
+        "away": 0.255
       },
       "pick": "home",
-      "uses_odds": false,
-      "market": null
+      "uses_odds": true,
+      "market": {
+        "home": 0.372,
+        "draw": 0.248,
+        "away": 0.38
+      }
     },
     {
       "date": "2026-12-30",
       "home": "Ipswich",
       "away": "Chelsea",
       "probs": {
-        "home": 0.153,
-        "draw": 0.246,
-        "away": 0.601
+        "home": 0.162,
+        "draw": 0.256,
+        "away": 0.582
       },
       "pick": "away",
-      "uses_odds": false,
-      "market": null
+      "uses_odds": true,
+      "market": {
+        "home": 0.19,
+        "draw": 0.225,
+        "away": 0.585
+      }
     }
   ]
 }
